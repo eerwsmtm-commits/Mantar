@@ -1,0 +1,209 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isVerifiedUser() {
+      return request.auth != null && (
+        request.auth.token.phone_number != null ||
+        request.auth.token.email_verified == true
+      );
+    }
+
+    function isRegisteredUser() {
+      return request.auth != null && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'eerwsmtm@gmail.com' && request.auth.token.email_verified == true) ||
+        (request.auth.token.phone_number != null && exists(/databases/$(database)/documents/section_access/$(request.auth.token.phone_number))) ||
+        (request.auth.token.email_verified == true && request.auth.token.email != null && exists(/databases/$(database)/documents/section_access/$(request.auth.token.email.lower())))
+      );
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      function isValidUserProfile(data) {
+        return data.keys().hasAll(['uid', 'section', 'role', 'createdAt', 'updatedAt']) &&
+          data.keys().hasOnly(['uid', 'section', 'role', 'createdAt', 'updatedAt']) &&
+          data.uid is string && data.uid == request.auth.uid && data.uid.size() <= 128 &&
+          data.section is string &&
+          data.section.matches('^((DB|AB) Section Table [1-9]|AE/AEE( (Avanigadda|Challapalli|Koduru|Mopidevi|Ghantasala|Nagayalanka))?|DEE( Avanigadda)?|DAO|EE|Water Testing Lab|DWSM (MIS|CO|FA [1-3])|D RWS&S E (T[1-3]|A[1-2]))$') &&
+          data.role == 'member' &&
+          data.createdAt is timestamp &&
+          data.updatedAt is timestamp;
+      }
+
+      allow get: if isRegisteredUser() && userId.size() <= 128 && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isRegisteredUser() &&
+        userId.size() <= 128 &&
+        request.auth.uid == userId &&
+        isValidUserProfile(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isRegisteredUser() &&
+        userId.size() <= 128 &&
+        request.auth.uid == userId &&
+        isValidUserProfile(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['section', 'updatedAt']) &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+
+      match /private/{docId} {
+        function isValidUserPrivateInfo(data) {
+          return data.keys().hasAll(['uid', 'updatedAt']) &&
+            data.keys().hasOnly(['uid', 'phoneNumber', 'email', 'updatedAt']) &&
+            data.uid is string && data.uid == userId && data.uid.size() <= 128 &&
+            (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.matches('^\\+[0-9]{7,15}$'))) &&
+            (!('email' in data) || (data.email is string && data.email.size() <= 254)) &&
+            data.updatedAt is timestamp;
+        }
+
+        allow get: if isRegisteredUser() && userId.size() <= 128 && docId == 'info' && request.auth.uid == userId;
+        allow list: if false;
+
+        allow create, update: if isRegisteredUser() &&
+          userId.size() <= 128 &&
+          docId == 'info' &&
+          request.auth.uid == userId &&
+          isValidUserPrivateInfo(request.resource.data) &&
+          request.resource.data.updatedAt == request.time;
+
+        allow delete: if false;
+      }
+    }
+
+    match /section_access/{accessId} {
+      function isAdmin() {
+        return request.auth != null && (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+          (request.auth.token.email == 'eerwsmtm@gmail.com' && request.auth.token.email_verified == true)
+        );
+      }
+
+      function isValidAccessId(id) {
+        return id.size() <= 254 && (
+          id.matches('^\\+[0-9]{7,15}$') ||
+          id.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$')
+        );
+      }
+
+      function isValidSectionAccess(data) {
+        return data.keys().hasAll(['section', 'isSupervisor', 'assignedBy', 'createdAt', 'updatedAt']) &&
+          data.keys().hasOnly(['phoneNumber', 'email', 'section', 'isSupervisor', 'assignedBy', 'createdAt', 'updatedAt']) &&
+          (
+            ('phoneNumber' in data && data.phoneNumber is string && data.phoneNumber == accessId && !('email' in data)) ||
+            ('email' in data && data.email is string && data.email == accessId && !('phoneNumber' in data))
+          ) &&
+          data.section is string &&
+          data.section.matches('^((DB|AB) Section Table [1-9]|AE/AEE( (Avanigadda|Challapalli|Koduru|Mopidevi|Ghantasala|Nagayalanka))?|DEE( Avanigadda)?|DAO|EE|Water Testing Lab|DWSM (MIS|CO|FA [1-3])|D RWS&S E (T[1-3]|A[1-2]))$') &&
+          data.isSupervisor is bool &&
+          data.assignedBy is string && data.assignedBy.size() <= 128 &&
+          data.createdAt is timestamp &&
+          data.updatedAt is timestamp;
+      }
+
+      allow get: if isVerifiedUser() &&
+        isValidAccessId(accessId) &&
+        (
+          isAdmin() ||
+          (request.auth.token.phone_number != null && accessId == request.auth.token.phone_number) ||
+          (request.auth.token.email_verified == true && request.auth.token.email != null && accessId == request.auth.token.email.lower())
+        );
+
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidAccessId(accessId) &&
+        isValidSectionAccess(request.resource.data) &&
+        request.resource.data.assignedBy == request.auth.uid &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidAccessId(accessId) &&
+        isValidSectionAccess(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['section', 'isSupervisor', 'assignedBy', 'updatedAt']) &&
+        request.resource.data.assignedBy == request.auth.uid &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidAccessId(accessId);
+    }
+
+    match /admins/{userId} {
+      allow get: if request.auth != null && userId.size() <= 128 && request.auth.uid == userId;
+      allow list, write: if false;
+    }
+
+    match /reports/{reportId} {
+      function isValidId(id) {
+        return id.matches('^[a-zA-Z0-9_\\-]{1,128}$');
+      }
+
+      function isSupervisor() {
+        return request.auth != null && (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+          (request.auth.token.email == 'eerwsmtm@gmail.com' && request.auth.token.email_verified == true) ||
+          (
+            request.auth.token.phone_number != null &&
+            exists(/databases/$(database)/documents/section_access/$(request.auth.token.phone_number)) &&
+            get(/databases/$(database)/documents/section_access/$(request.auth.token.phone_number)).data.isSupervisor == true
+          ) ||
+          (
+            request.auth.token.email_verified == true &&
+            request.auth.token.email != null &&
+            exists(/databases/$(database)/documents/section_access/$(request.auth.token.email.lower())) &&
+            get(/databases/$(database)/documents/section_access/$(request.auth.token.email.lower())).data.isSupervisor == true
+          )
+        );
+      }
+
+      function isValidReport(data) {
+        return data.keys().hasAll(['ownerId', 'entryType', 'section', 'department', 'workType', 'details', 'status', 'dateKey', 'createdAt', 'updatedAt']) &&
+          data.keys().hasOnly(['ownerId', 'entryType', 'fileNumber', 'section', 'department', 'workType', 'details', 'status', 'dateKey', 'workRecordedDate', 'workCheckMeasuredDate', 'qaQcDate', 'createdAt', 'updatedAt']) &&
+          data.ownerId is string && data.ownerId.size() <= 128 &&
+          data.entryType in ['report', 'file', 'mb', 'eoat', 'letter', 'estimate', 'nomination', 'tender', 'court', 'rti', 'grievance'] &&
+          (!('fileNumber' in data) || (data.fileNumber is string && data.fileNumber.size() <= 60)) &&
+          data.section is string &&
+          data.section.matches('^((DB|AB) Section Table [1-9]|AE/AEE( (Avanigadda|Challapalli|Koduru|Mopidevi|Ghantasala|Nagayalanka))?|DEE( Avanigadda)?|DAO|EE|Water Testing Lab|DWSM (MIS|CO|FA [1-3])|D RWS&S E (T[1-3]|A[1-2]))$') &&
+          data.department is string && data.department.size() >= 1 && data.department.size() <= 120 &&
+          data.workType in ['inspection', 'repair', 'daily_update'] &&
+          data.details is string && data.details.size() >= 1 && data.details.size() <= 1000 &&
+          data.status in ['pending', 'in_progress', 'completed'] &&
+          data.dateKey is string && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+          (!('workRecordedDate' in data) || (data.workRecordedDate is string && data.workRecordedDate.size() <= 10 && data.workRecordedDate.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$'))) &&
+          (!('workCheckMeasuredDate' in data) || (data.workCheckMeasuredDate is string && data.workCheckMeasuredDate.size() <= 10 && data.workCheckMeasuredDate.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$'))) &&
+          (!('qaQcDate' in data) || (data.qaQcDate is string && data.qaQcDate.size() <= 10 && data.qaQcDate.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$'))) &&
+          data.createdAt is timestamp &&
+          data.updatedAt is timestamp;
+      }
+
+      allow get, delete: if isValidId(reportId) &&
+        (isSupervisor() || (isRegisteredUser() && resource.data.ownerId == request.auth.uid));
+
+      allow list: if isSupervisor() ||
+        (isRegisteredUser() && resource.data.ownerId == request.auth.uid);
+
+      allow create: if isRegisteredUser() &&
+        isValidId(reportId) &&
+        isValidReport(request.resource.data) &&
+        request.resource.data.ownerId == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isValidId(reportId) &&
+        isValidReport(request.resource.data) &&
+        request.resource.data.ownerId == resource.data.ownerId &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'department', 'workType', 'details', 'fileNumber', 'workRecordedDate', 'workCheckMeasuredDate', 'qaQcDate', 'updatedAt']) &&
+        (isSupervisor() || (isRegisteredUser() && resource.data.ownerId == request.auth.uid && resource.data.status != 'completed'));
+    }
+  }
+}

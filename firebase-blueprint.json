@@ -1,0 +1,348 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Operational section profile for an authenticated office user (no PII).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "DB Section Table 1",
+            "DB Section Table 2",
+            "DB Section Table 3",
+            "DB Section Table 4",
+            "DB Section Table 5",
+            "DB Section Table 6",
+            "DB Section Table 7",
+            "DB Section Table 8",
+            "DB Section Table 9",
+            "AB Section Table 1",
+            "AB Section Table 2",
+            "AB Section Table 3",
+            "AB Section Table 4",
+            "AB Section Table 5",
+            "AB Section Table 6",
+            "AB Section Table 7",
+            "AB Section Table 8",
+            "AB Section Table 9",
+            "AE/AEE",
+            "AE/AEE Avanigadda",
+            "AE/AEE Challapalli",
+            "AE/AEE Koduru",
+            "AE/AEE Mopidevi",
+            "AE/AEE Ghantasala",
+            "AE/AEE Nagayalanka",
+            "DEE",
+            "DEE Avanigadda",
+            "DAO",
+            "EE",
+            "Water Testing Lab",
+            "DWSM MIS",
+            "DWSM CO",
+            "DWSM FA 1",
+            "DWSM FA 2",
+            "DWSM FA 3",
+            "D RWS&S E T1",
+            "D RWS&S E T2",
+            "D RWS&S E T3",
+            "D RWS&S E A1",
+            "D RWS&S E A2"
+          ],
+          "description": "Assigned office section, table, or officer desk."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["member"],
+          "description": "Base client-assigned role (privileged roles are managed out-of-band)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "section", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document for authenticated users (phone number and email).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 16,
+          "pattern": "^\\+[0-9]{7,15}$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "SectionAccess": {
+      "title": "SectionAccess",
+      "description": "Admin-managed phone number or email registration mapping to office section and supervisor rights.",
+      "type": "object",
+      "properties": {
+        "phoneNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 16,
+          "pattern": "^\\+[0-9]{7,15}$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 254,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$"
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "DB Section Table 1",
+            "DB Section Table 2",
+            "DB Section Table 3",
+            "DB Section Table 4",
+            "DB Section Table 5",
+            "DB Section Table 6",
+            "DB Section Table 7",
+            "DB Section Table 8",
+            "DB Section Table 9",
+            "AB Section Table 1",
+            "AB Section Table 2",
+            "AB Section Table 3",
+            "AB Section Table 4",
+            "AB Section Table 5",
+            "AB Section Table 6",
+            "AB Section Table 7",
+            "AB Section Table 8",
+            "AB Section Table 9",
+            "AE/AEE",
+            "AE/AEE Avanigadda",
+            "AE/AEE Challapalli",
+            "AE/AEE Koduru",
+            "AE/AEE Mopidevi",
+            "AE/AEE Ghantasala",
+            "AE/AEE Nagayalanka",
+            "DEE",
+            "DEE Avanigadda",
+            "DAO",
+            "EE",
+            "Water Testing Lab",
+            "DWSM MIS",
+            "DWSM CO",
+            "DWSM FA 1",
+            "DWSM FA 2",
+            "DWSM FA 3",
+            "D RWS&S E T1",
+            "D RWS&S E T2",
+            "D RWS&S E T3",
+            "D RWS&S E A1",
+            "D RWS&S E A2"
+          ]
+        },
+        "isSupervisor": {
+          "type": "boolean"
+        },
+        "assignedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["section", "isSupervisor", "assignedBy", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server/console-managed admin marker document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "OfficeReport": {
+      "title": "OfficeReport",
+      "description": "Daily office work report or file movement entry logged by a section operator or officer.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "entryType": {
+          "type": "string",
+          "enum": ["report", "file", "mb", "eoat", "letter", "estimate", "nomination", "tender", "court", "rti", "grievance"],
+          "description": "Distinguishes office reports, Bill Files, Measurement Books (MBs), EOAT/Agreements, Letters/CLs/ELs, Estimates for TS, Nominations/Work Orders, Tenders Float/LOA, Court Files, RTI Files, and Grievance Files."
+        },
+        "fileNumber": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional reference number (Bill File Rc.No., MB No., Agreement/EOAT No., Letter/Leave Ref. No., Estimate/TS No., Nomination/Work Order No., Tender/LOA No., Court Case/WP No., RTI Reg. No., or Grievance/Spandana/PGRS No.)."
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "DB Section Table 1",
+            "DB Section Table 2",
+            "DB Section Table 3",
+            "DB Section Table 4",
+            "DB Section Table 5",
+            "DB Section Table 6",
+            "DB Section Table 7",
+            "DB Section Table 8",
+            "DB Section Table 9",
+            "AB Section Table 1",
+            "AB Section Table 2",
+            "AB Section Table 3",
+            "AB Section Table 4",
+            "AB Section Table 5",
+            "AB Section Table 6",
+            "AB Section Table 7",
+            "AB Section Table 8",
+            "AB Section Table 9",
+            "AE/AEE",
+            "AE/AEE Avanigadda",
+            "AE/AEE Challapalli",
+            "AE/AEE Koduru",
+            "AE/AEE Mopidevi",
+            "AE/AEE Ghantasala",
+            "AE/AEE Nagayalanka",
+            "DEE",
+            "DEE Avanigadda",
+            "DAO",
+            "EE",
+            "Water Testing Lab",
+            "DWSM MIS",
+            "DWSM CO",
+            "DWSM FA 1",
+            "DWSM FA 2",
+            "DWSM FA 3",
+            "D RWS&S E T1",
+            "D RWS&S E T2",
+            "D RWS&S E T3",
+            "D RWS&S E A1",
+            "D RWS&S E A2"
+          ]
+        },
+        "department": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "workType": {
+          "type": "string",
+          "enum": ["inspection", "repair", "daily_update"]
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "in_progress", "completed"]
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "workRecordedDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$",
+          "description": "Optional work recorded date (YYYY-MM-DD)."
+        },
+        "workCheckMeasuredDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$",
+          "description": "Optional work check measured date (YYYY-MM-DD)."
+        },
+        "qaQcDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$",
+          "description": "Optional QA/QC inspection date (YYYY-MM-DD)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "entryType", "section", "department", "workType", "details", "status", "dateKey", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Non-PII section assignment profile for an authenticated user."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Private PII document storing verified phone number or email."
+    },
+    "/section_access/{accessId}": {
+      "schema": { "$ref": "#/entities/SectionAccess" },
+      "description": "Phone number and email registration records mapping verified accounts to sections and supervisor access."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin UID markers."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/OfficeReport" },
+      "description": "Office work reports submitted by DB/AB sections, AE/AEE, DEE, DAO, EE, Water Testing Lab, DWSM, and D RWS&S E T1–T3 / A1–A2."
+    }
+  }
+}

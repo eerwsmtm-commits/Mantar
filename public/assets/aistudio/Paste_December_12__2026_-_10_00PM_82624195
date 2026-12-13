@@ -1,0 +1,927 @@
+తెలుగు మరియు ఇంగ్లీష్ భాషలకు సపోర్ట్ చేసే, మొబైల్‌లో సులభంగా ఉపయోగించగల **"ఫీల్డ్ వర్క్ రిపోర్టింగ్ మరియు ట్రాకింగ్" (Field Work Reporting & Tracking)** వెబ్ యాప్ పూర్తి కోడ్ క్రింద ఇవ్వబడింది. 
+
+దీనిని నేరుగా మీ కంప్యూటర్ లేదా మొబైల్‌లో `field-work-app.html` పేరుతో సేవ్ చేసి, బ్రౌజర్‌లో ఓపెన్ చేసి వెంటనే వాడుకోవచ్చు (ఎలాంటి సర్వర్ లేదా ఇన్‌స్టాలేషన్ అవసరం లేదు).
+
+```html
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ఫీల్డ్ వర్క్ రిపోర్టింగ్ & ట్రాకింగ్ | Field Work Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans Telugu', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .ai-loading {
+      animation: pulseSoft 1.2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 pb-12">
+
+  <!-- Top Sticky Header -->
+  <header class="glass-header sticky top-0 z-30 border-b border-slate-200 shadow-sm">
+    <div class="max-w-2xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <h1 id="appTitle" class="text-base font-bold text-slate-900 leading-tight">ఫీల్డ్ వర్క్ ట్రాకర్</h1>
+            <p id="appSubtitle" class="text-[11px] text-slate-500">రిపోర్టింగ్ & పర్యవేక్షణ</p>
+          </div>
+        </div>
+
+        <!-- Language Switcher & AI Key Config -->
+        <div class="flex items-center gap-2">
+          <button onclick="openAiSettings()" title="AI Settings" class="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+          <button id="langToggleBtn" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold shadow-sm active:scale-95 transition">
+            English
+          </button>
+        </div>
+      </div>
+
+      <!-- Role Switcher Bar -->
+      <div class="mt-3 bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
+        <button id="roleOperatorBtn" onclick="setRole('operator')" class="py-2 px-3 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span id="roleOperatorLabel">ఫీల్డ్ ఆపరేటర్</span>
+        </button>
+        <button id="roleSupervisorBtn" onclick="setRole('supervisor')" class="py-2 px-3 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span id="roleSupervisorLabel">సూపర్‌వైజర్</span>
+        </button>
+      </div>
+
+      <!-- Active Operator Selector (Visible in Operator Role) -->
+      <div id="operatorIdentityBar" class="mt-2.5 flex items-center justify-between bg-indigo-50 border border-indigo-100 rounded-xl px-3 py-2">
+        <span id="loggedInAsLabel" class="text-xs font-medium text-indigo-800">ఆపరేటర్ పేరు:</span>
+        <select id="operatorSelect" onchange="changeOperator(this.value)" class="text-xs font-semibold bg-white border border-indigo-200 text-indigo-900 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="రమేష్">రమేష్ (Ramesh)</option>
+          <option value="సురేష్">సురేష్ (Suresh)</option>
+          <option value="కవిత">కవిత (Kavitha)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 mt-4 space-y-4">
+
+    <!-- Dashboard Summary Cards -->
+    <section>
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <p id="cardTotalLabel" class="text-[11px] font-medium text-slate-500">మొత్తం రిపోర్ట్‌లు</p>
+          <p id="statTotal" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-amber-50 rounded-2xl p-3.5 border border-amber-200 shadow-sm">
+          <p id="cardPendingLabel" class="text-[11px] font-medium text-amber-700">పెండింగ్</p>
+          <p id="statPending" class="text-2xl font-bold text-amber-700 mt-1">0</p>
+        </div>
+        <div class="bg-emerald-50 rounded-2xl p-3.5 border border-emerald-200 shadow-sm">
+          <p id="cardCompletedLabel" class="text-[11px] font-medium text-emerald-700">పూర్తయినవి</p>
+          <p id="statCompleted" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Daily Summary Agent Section -->
+    <section class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-4 text-white shadow-md">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-base">✨</span>
+            <h2 id="aiTitle" class="text-sm font-bold">AI రోజువారీ సారాంశ ఏజెంట్</h2>
+          </div>
+          <p id="aiSubtitle" class="text-[11px] text-indigo-100 mt-0.5">ఈ రోజు నమోదైన అన్ని రిపోర్ట్‌లను 3 ముఖ్య అంశాలుగా చూడండి</p>
+        </div>
+        <button id="aiSummaryBtn" onclick="generateDailySummary()" class="shrink-0 bg-white text-indigo-700 hover:bg-indigo-50 active:scale-95 transition px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span id="aiBtnText">రోజువారీ సారాంశం</span>
+        </button>
+      </div>
+
+      <!-- AI Output Box -->
+      <div id="aiResultContainer" class="hidden mt-3.5 bg-white/15 backdrop-blur-sm border border-white/20 rounded-xl p-3.5 text-xs leading-relaxed space-y-2">
+        <div class="flex items-center justify-between border-b border-white/20 pb-1.5">
+          <span id="aiResultHeader" class="font-bold text-white">ఈ రోజు ముఖ్య అంశాలు (AI సారాంశం):</span>
+          <span id="aiEngineBadge" class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full">Smart AI</span>
+        </div>
+        <ul id="aiBulletList" class="space-y-2 text-white/95 list-none"></ul>
+      </div>
+    </section>
+
+    <!-- Operator View: New Report Form Toggle / Card -->
+    <section id="reportFormSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <button onclick="toggleForm()" class="w-full px-4 py-3.5 flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition border-b border-slate-200">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">+</span>
+          <span id="formHeading" class="text-sm font-bold text-slate-900">కొత్త ఫీల్డ్ రిపోర్ట్ నమోదు చేయండి</span>
+        </div>
+        <svg id="formChevron" class="w-5 h-5 text-slate-500 transition-transform rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <form id="reportForm" onsubmit="submitReport(event)" class="p-4 space-y-3.5">
+        <!-- Village / Location -->
+        <div>
+          <label id="lblLocation" class="block text-xs font-semibold text-slate-700 mb-1">గ్రామం / లొకేషన్ పేరు *</label>
+          <input id="inputLocation" type="text" required placeholder="ఉదా: కొండాపూర్, నర్సాపూర్..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
+
+        <!-- Work Type -->
+        <div>
+          <label id="lblWorkType" class="block text-xs font-semibold text-slate-700 mb-1">పని రకం *</label>
+          <select id="inputWorkType" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="inspection" id="optInspection">తనిఖీ (Inspection)</option>
+            <option value="repair" id="optRepair">మరమ్మతు (Repair)</option>
+            <option value="daily_update" id="optDailyUpdate">రోజువారీ అప్‌డేట్ (Daily Update)</option>
+          </select>
+        </div>
+
+        <!-- Details -->
+        <div>
+          <label id="lblDetails" class="block text-xs font-semibold text-slate-700 mb-1">వివరాలు (చిన్న నోట్) *</label>
+          <textarea id="inputDetails" rows="3" required placeholder="పని గురించి సంక్షిప్త వివరాలు రాయండి..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <!-- Auto Date/Time & Default Status -->
+        <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div>
+            <span id="lblDateTime" class="block text-[10px] font-semibold text-slate-500 uppercase">తేదీ మరియు సమయం (ఆటో)</span>
+            <span id="liveDateTime" class="block text-xs font-semibold text-slate-800 mt-0.5">--</span>
+          </div>
+          <div>
+            <span id="lblDefaultStatus" class="block text-[10px] font-semibold text-slate-500 uppercase">స్థితి (డిఫాల్ట్)</span>
+            <span id="defaultStatusBadge" class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">పెండింగ్</span>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition">
+          రిపోర్ట్ పంపండి
+        </button>
+      </form>
+    </section>
+
+    <!-- Filters & Reports List -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="listTitle" class="text-sm font-bold text-slate-900">నా రిపోర్ట్‌లు</h3>
+        <button onclick="resetDemoData()" id="resetDemoBtn" class="text-[11px] text-slate-500 hover:text-indigo-600 underline">
+          డెమో డేటా రీసెట్
+        </button>
+      </div>
+
+      <!-- Location & Status Filters -->
+      <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-2 gap-2.5">
+        <div>
+          <label id="lblFilterLocation" class="block text-[10px] font-semibold text-slate-500 mb-1">లొకేషన్ ఫిల్టర్</label>
+          <select id="filterLocation" onchange="renderApp()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">అన్ని లొకేషన్లు</option>
+          </select>
+        </div>
+        <div>
+          <label id="lblFilterStatus" class="block text-[10px] font-semibold text-slate-500 mb-1">స్థితి ఫిల్టర్</label>
+          <select id="filterStatus" onchange="renderApp()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all" id="optStatusAll">అన్ని స్థితులు</option>
+            <option value="pending" id="optStatusPending">పెండింగ్</option>
+            <option value="in_progress" id="optStatusInProgress">పనిలో ఉంది</option>
+            <option value="completed" id="optStatusCompleted">పూర్తయింది</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Reports Cards Container -->
+      <div id="reportsList" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
+
+  <!-- Optional AI Settings Modal -->
+  <div id="aiModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="text-sm font-bold text-slate-900">AI సెట్టింగ్స్ (ఐచ్ఛికం)</h3>
+        <button onclick="closeAiSettings()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+      <p id="modalDesc" class="text-xs text-slate-600 leading-relaxed">
+        బిల్ట్-ఇన్ తెలుగు AI ఏజెంట్ ఎల్లప్పుడూ ఉచితంగా పనిచేస్తుంది. మీరు కావాలనుకుంటే Gemini API Key ఇచ్చి లైవ్ LLM సారాంశాన్ని కూడా ఉపయోగించవచ్చు.
+      </p>
+      <input id="geminiKeyInput" type="password" placeholder="AIzaSy... (Optional Gemini API Key)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <div class="flex gap-2 pt-1">
+        <button onclick="saveAiKey()" id="modalSaveBtn" class="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">సేవ్ చేయండి</button>
+        <button onclick="closeAiSettings()" id="modalCancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">మూసివేయండి</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================
+    // 1. Translations (i18n)
+    // ========================
+    const i18n = {
+      te: {
+        appTitle: "ఫీల్డ్ వర్క్ ట్రాకర్",
+        appSubtitle: "రిపోర్టింగ్ & పర్యవేక్షణ",
+        langToggleBtn: "English",
+        roleOperatorLabel: "ఫీల్డ్ ఆపరేటర్",
+        roleSupervisorLabel: "సూపర్‌వైజర్",
+        loggedInAsLabel: "ఆపరేటర్ పేరు:",
+        cardTotalLabel: "మొత్తం రిపోర్ట్‌లు",
+        cardPendingLabel: "పెండింగ్",
+        cardCompletedLabel: "పూర్తయినవి",
+        aiTitle: "AI రోజువారీ సారాంశ ఏజెంట్",
+        aiSubtitle: "ఈ రోజు నమోదైన అన్ని రిపోర్ట్‌లను 3 ముఖ్య అంశాలుగా చూడండి",
+        aiBtnText: "రోజువారీ సారాంశం",
+        aiResultHeader: "ఈ రోజు ముఖ్య అంశాలు (తెలుగు AI సారాంశం):",
+        formHeading: "కొత్త ఫీల్డ్ రిపోర్ట్ నమోదు చేయండి",
+        lblLocation: "గ్రామం / లొకేషన్ పేరు *",
+        phLocation: "ఉదా: కొండాపూర్, నర్సాపూర్...",
+        lblWorkType: "పని రకం *",
+        optInspection: "తనిఖీ",
+        optRepair: "మరమ్మతు",
+        optDailyUpdate: "రోజువారీ అప్‌డేట్",
+        lblDetails: "వివరాలు (చిన్న నోట్) *",
+        phDetails: "పని గురించి సంక్షిప్త వివరాలు రాయండి...",
+        lblDateTime: "తేదీ మరియు సమయం (ఆటో)",
+        lblDefaultStatus: "స్థితి (డిఫాల్ట్)",
+        defaultStatusBadge: "పెండింగ్",
+        submitBtn: "రిపోర్ట్ పంపండి",
+        listTitleOperator: "నా రిపోర్ట్‌లు",
+        listTitleSupervisor: "అన్ని ఫీల్డ్ రిపోర్ట్‌లు",
+        resetDemoBtn: "డెమో డేటా రీసెట్",
+        lblFilterLocation: "లొకేషన్ ఫిల్టర్",
+        lblFilterStatus: "స్థితి ఫిల్టర్",
+        allLocations: "అన్ని లొకేషన్లు",
+        optStatusAll: "అన్ని స్థితులు",
+        optStatusPending: "పెండింగ్",
+        optStatusInProgress: "పనిలో ఉంది",
+        optStatusCompleted: "పూర్తయింది",
+        status: {
+          pending: "పెండింగ్",
+          in_progress: "పనిలో ఉంది",
+          completed: "పూర్తయింది"
+        },
+        workType: {
+          inspection: "తనిఖీ",
+          repair: "మరమ్మతు",
+          daily_update: "రోజువారీ అప్‌డేట్"
+        },
+        byOperator: "ఆపరేటర్:",
+        updateStatusLbl: "స్థితి మార్చండి:",
+        emptyReports: "ఎంచుకున్న ఫిల్టర్‌లకు రిపోర్ట్‌లు లేవు.",
+        toastAdded: "కొత్త రిపోర్ట్ విజయవంతంగా నమోదైంది!",
+        toastStatusUpdated: "రిపోర్ట్ స్థితి అప్‌డేట్ చేయబడింది!",
+        toastReset: "డెమో డేటా రీసెట్ చేయబడింది.",
+        modalTitle: "AI సెట్టింగ్స్ (ఐచ్ఛికం)",
+        modalDesc: "బిల్ట్-ఇన్ తెలుగు AI ఏజెంట్ ఎల్లప్పుడూ ఉచితంగా పనిచేస్తుంది. మీరు కావాలనుకుంటే Gemini API Key ఇచ్చి లైవ్ LLM సారాంశాన్ని కూడా ఉపయోగించవచ్చు.",
+        modalSaveBtn: "సేవ్ చేయండి",
+        modalCancelBtn: "మూసివేయండి"
+      },
+      en: {
+        appTitle: "Field Work Tracker",
+        appSubtitle: "Reporting & Tracking",
+        langToggleBtn: "తెలుగు",
+        roleOperatorLabel: "Field Operator",
+        roleSupervisorLabel: "Supervisor",
+        loggedInAsLabel: "Operator:",
+        cardTotalLabel: "Total Reports",
+        cardPendingLabel: "Pending",
+        cardCompletedLabel: "Completed",
+        aiTitle: "AI Daily Summary Agent",
+        aiSubtitle: "Summarize today's field reports into 3 key Telugu insights",
+        aiBtnText: "Daily Summary",
+        aiResultHeader: "Today's Key Takeaways (Telugu AI Summary):",
+        formHeading: "Submit New Field Report",
+        lblLocation: "Village / Location Name *",
+        phLocation: "e.g., Kondapur, Narsapur...",
+        lblWorkType: "Work Type *",
+        optInspection: "Inspection",
+        optRepair: "Repair",
+        optDailyUpdate: "Daily Update",
+        lblDetails: "Details (Short Note) *",
+        phDetails: "Enter brief details about the field work...",
+        lblDateTime: "Date & Time (Auto)",
+        lblDefaultStatus: "Status (Default)",
+        defaultStatusBadge: "Pending",
+        submitBtn: "Submit Report",
+        listTitleOperator: "My Submitted Reports",
+        listTitleSupervisor: "All Field Reports",
+        resetDemoBtn: "Reset Demo Data",
+        lblFilterLocation: "Location Filter",
+        lblFilterStatus: "Status Filter",
+        allLocations: "All Locations",
+        optStatusAll: "All Statuses",
+        optStatusPending: "Pending",
+        optStatusInProgress: "In Progress",
+        optStatusCompleted: "Completed",
+        status: {
+          pending: "Pending",
+          in_progress: "In Progress",
+          completed: "Completed"
+        },
+        workType: {
+          inspection: "Inspection",
+          repair: "Repair",
+          daily_update: "Daily Update"
+        },
+        byOperator: "Operator:",
+        updateStatusLbl: "Update Status:",
+        emptyReports: "No reports found for the selected filters.",
+        toastAdded: "New report submitted successfully!",
+        toastStatusUpdated: "Report status updated!",
+        toastReset: "Demo data has been reset.",
+        modalTitle: "AI Settings (Optional)",
+        modalDesc: "The built-in Telugu AI Agent works offline without any key. Optionally enter a Gemini API key to use live LLM summarization.",
+        modalSaveBtn: "Save",
+        modalCancelBtn: "Close"
+      }
+    };
+
+    // ========================
+    // 2. App State & Storage
+    // ========================
+    const STORAGE_KEY = "field_work_reports_v1";
+    const API_KEY_STORAGE = "field_work_gemini_key";
+
+    let state = {
+      lang: "te",
+      role: "operator", // 'operator' | 'supervisor'
+      operatorName: "రమేష్",
+      formOpen: true,
+      reports: []
+    };
+
+    function getDemoReports() {
+      const now = Date.now();
+      const hour = 3600 * 1000;
+      return [
+        {
+          id: "rep-1",
+          operator: "రమేష్",
+          location: "కొండాపూర్",
+          workType: "repair",
+          details: "ప్రధాన వాటర్ ట్యాంక్ పైప్‌లైన్ లీకేజీ మరమ్మతు చేయాల్సి ఉంది.",
+          timestamp: new Date(now - 2.5 * hour).toISOString(),
+          status: "pending"
+        },
+        {
+          id: "rep-2",
+          operator: "సురేష్",
+          location: "నర్సాపూర్",
+          workType: "inspection",
+          details: "వీధి దీపాల కనెక్షన్లు మరియు ట్రాన్స్‌ఫార్మర్ తనిఖీ పూర్తయింది.",
+          timestamp: new Date(now - 4 * hour).toISOString(),
+          status: "completed"
+        },
+        {
+          id: "rep-3",
+          operator: "రమేష్",
+          location: "రామచంద్రాపురం",
+          workType: "daily_update",
+          details: "డ్రైనేజీ శుభ్రత పనులు 70% పూర్తయ్యాయి, మిగిలిన భాగం కొనసాగుతోంది.",
+          timestamp: new Date(now - 1.2 * hour).toISOString(),
+          status: "in_progress"
+        },
+        {
+          id: "rep-4",
+          operator: "కవిత",
+          location: "మాదాపూర్",
+          workType: "inspection",
+          details: "ప్రాథమిక పాఠశాల బోర్‌వెల్ పంప్ పనితీరు తనిఖీ చేయబడింది. అంతా సక్రమంగా ఉంది.",
+          timestamp: new Date(now - 5 * hour).toISOString(),
+          status: "completed"
+        }
+      ];
+    }
+
+    function loadReports() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state.reports = JSON.parse(saved);
+        } else {
+          state.reports = getDemoReports();
+          saveReports();
+        }
+      } catch (e) {
+        state.reports = getDemoReports();
+      }
+    }
+
+    function saveReports() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.reports));
+      } catch (e) {}
+    }
+
+    function resetDemoData() {
+      state.reports = getDemoReports();
+      saveReports();
+      document.getElementById("aiResultContainer").classList.add("hidden");
+      renderApp();
+      showToast(i18n[state.lang].toastReset);
+    }
+
+    // ========================
+    // 3. Utilities
+    // ========================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatDateTime(isoString, lang) {
+      const d = new Date(isoString);
+      const locale = lang === "te" ? "te-IN" : "en-IN";
+      return d.toLocaleString(locale, {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    function isToday(isoString) {
+      const d = new Date(isoString);
+      const now = new Date();
+      return (
+        d.getDate() === now.getDate() &&
+        d.getMonth() === now.getMonth() &&
+        d.getFullYear() === now.getFullYear()
+      );
+    }
+
+    function updateLiveDateTime() {
+      const el = document.getElementById("liveDateTime");
+      if (el) {
+        el.textContent = formatDateTime(new Date().toISOString(), state.lang);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 2600);
+    }
+
+    // ========================
+    // 4. Role & Language Actions
+    // ========================
+    function toggleLanguage() {
+      state.lang = state.lang === "te" ? "en" : "te";
+      applyTranslations();
+      renderApp();
+    }
+
+    function setRole(role) {
+      state.role = role;
+      renderApp();
+    }
+
+    function changeOperator(name) {
+      state.operatorName = name;
+      renderApp();
+    }
+
+    function toggleForm() {
+      state.formOpen = !state.formOpen;
+      const form = document.getElementById("reportForm");
+      const chevron = document.getElementById("formChevron");
+      if (state.formOpen) {
+        form.classList.remove("hidden");
+        chevron.classList.add("rotate-180");
+      } else {
+        form.classList.add("hidden");
+        chevron.classList.remove("rotate-180");
+      }
+    }
+
+    function applyTranslations() {
+      const t = i18n[state.lang];
+      const textIds = [
+        "appTitle", "appSubtitle", "langToggleBtn", "roleOperatorLabel",
+        "roleSupervisorLabel", "loggedInAsLabel", "cardTotalLabel",
+        "cardPendingLabel", "cardCompletedLabel", "aiTitle", "aiSubtitle",
+        "aiBtnText", "aiResultHeader", "formHeading", "lblLocation",
+        "lblWorkType", "optInspection", "optRepair", "optDailyUpdate",
+        "lblDetails", "lblDateTime", "lblDefaultStatus", "defaultStatusBadge",
+        "submitBtn", "resetDemoBtn", "lblFilterLocation", "lblFilterStatus",
+        "optStatusAll", "optStatusPending", "optStatusInProgress",
+        "optStatusCompleted", "modalTitle", "modalDesc", "modalSaveBtn", "modalCancelBtn"
+      ];
+      textIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && t[id]) el.textContent = t[id];
+      });
+      document.getElementById("inputLocation").placeholder = t.phLocation;
+      document.getElementById("inputDetails").placeholder = t.phDetails;
+      updateLiveDateTime();
+    }
+
+    // ========================
+    // 5. CRUD Operations
+    // ========================
+    function submitReport(e) {
+      e.preventDefault();
+      const locationInput = document.getElementById("inputLocation");
+      const workTypeInput = document.getElementById("inputWorkType");
+      const detailsInput = document.getElementById("inputDetails");
+
+      const newReport = {
+        id: "rep-" + Date.now(),
+        operator: state.operatorName,
+        location: locationInput.value.trim(),
+        workType: workTypeInput.value,
+        details: detailsInput.value.trim(),
+        timestamp: new Date().toISOString(),
+        status: "pending" // Default Pending
+      };
+
+      state.reports.unshift(newReport);
+      saveReports();
+
+      locationInput.value = "";
+      detailsInput.value = "";
+      workTypeInput.value = "inspection";
+
+      renderApp();
+      showToast(i18n[state.lang].toastAdded);
+    }
+
+    function updateStatus(reportId, newStatus) {
+      if (state.role !== "supervisor") return;
+      const report = state.reports.find(r => r.id === reportId);
+      if (report) {
+        report.status = newStatus;
+        saveReports();
+        renderApp();
+        showToast(i18n[state.lang].toastStatusUpdated);
+      }
+    }
+
+    // ========================
+    // 6. Render Dashboard & List
+    // ========================
+    function renderApp() {
+      const t = i18n[state.lang];
+
+      // Role UI updates
+      const opBtn = document.getElementById("roleOperatorBtn");
+      const supBtn = document.getElementById("roleSupervisorBtn");
+      const opIdentityBar = document.getElementById("operatorIdentityBar");
+      const formSection = document.getElementById("reportFormSection");
+      const listTitle = document.getElementById("listTitle");
+
+      if (state.role === "operator") {
+        opBtn.className = "py-2 px-3 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition flex items-center justify-center gap-1.5";
+        supBtn.className = "py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5";
+        opIdentityBar.classList.remove("hidden");
+        formSection.classList.remove("hidden");
+        listTitle.textContent = `${t.listTitleOperator} (${state.operatorName})`;
+      } else {
+        supBtn.className = "py-2 px-3 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition flex items-center justify-center gap-1.5";
+        opBtn.className = "py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5";
+        opIdentityBar.classList.add("hidden");
+        formSection.classList.add("hidden");
+        listTitle.textContent = t.listTitleSupervisor;
+      }
+
+      // Base reports visible for current role
+      const roleReports = state.role === "operator"
+        ? state.reports.filter(r => r.operator === state.operatorName)
+        : state.reports;
+
+      // Update Dashboard Stats
+      document.getElementById("statTotal").textContent = roleReports.length;
+      document.getElementById("statPending").textContent = roleReports.filter(r => r.status === "pending").length;
+      document.getElementById("statCompleted").textContent = roleReports.filter(r => r.status === "completed").length;
+
+      // Populate Location Filter dynamically
+      const locSelect = document.getElementById("filterLocation");
+      const prevLoc = locSelect.value;
+      const uniqueLocations = [...new Set(roleReports.map(r => r.location))];
+      locSelect.innerHTML = `<option value="all">${escapeHtml(t.allLocations)}</option>` +
+        uniqueLocations.map(loc => `<option value="${escapeHtml(loc)}">${escapeHtml(loc)}</option>`).join("");
+      if (uniqueLocations.includes(prevLoc)) {
+        locSelect.value = prevLoc;
+      }
+
+      // Apply Location & Status filters
+      const selectedLoc = locSelect.value;
+      const selectedStatus = document.getElementById("filterStatus").value;
+
+      const filtered = roleReports.filter(r => {
+        const matchLoc = selectedLoc === "all" || r.location === selectedLoc;
+        const matchStatus = selectedStatus === "all" || r.status === selectedStatus;
+        return matchLoc && matchStatus;
+      });
+
+      // Render Cards
+      const listContainer = document.getElementById("reportsList");
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">
+            ${escapeHtml(t.emptyReports)}
+          </div>
+        `;
+        return;
+      }
+
+      const statusStyles = {
+        pending: "bg-amber-100 text-amber-800 border-amber-200",
+        in_progress: "bg-blue-100 text-blue-800 border-blue-200",
+        completed: "bg-emerald-100 text-emerald-800 border-emerald-200"
+      };
+
+      const workTypeIcons = {
+        inspection: "🔍",
+        repair: "🛠️",
+        daily_update: "📝"
+      };
+
+      listContainer.innerHTML = filtered.map(report => {
+        const statusLabel = t.status[report.status] || report.status;
+        const workTypeLabel = t.workType[report.workType] || report.workType;
+        const badgeStyle = statusStyles[report.status] || statusStyles.pending;
+        const icon = workTypeIcons[report.workType] || "📌";
+
+        const supervisorControls = state.role === "supervisor" ? `
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(t.updateStatusLbl)}</span>
+            <select onchange="updateStatus('${escapeHtml(report.id)}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="pending" ${report.status === "pending" ? "selected" : ""}>${escapeHtml(t.status.pending)}</option>
+              <option value="in_progress" ${report.status === "in_progress" ? "selected" : ""}>${escapeHtml(t.status.in_progress)}</option>
+              <option value="completed" ${report.status === "completed" ? "selected" : ""}>${escapeHtml(t.status.completed)}</option>
+            </select>
+          </div>
+        ` : "";
+
+        return `
+          <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm">📍</span>
+                  <h4 class="text-sm font-bold text-slate-900">${escapeHtml(report.location)}</h4>
+                </div>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
+                    ${icon} ${escapeHtml(workTypeLabel)}
+                  </span>
+                  <span class="text-[11px] text-slate-500">• ${escapeHtml(t.byOperator)} <strong>${escapeHtml(report.operator)}</strong></span>
+                </div>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeStyle}">
+                ${escapeHtml(statusLabel)}
+              </span>
+            </div>
+
+            <p class="mt-2.5 text-xs text-slate-700 leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+              ${escapeHtml(report.details)}
+            </p>
+
+            <div class="mt-2 flex items-center justify-between text-[10px] text-slate-400">
+              <span>🕒 ${escapeHtml(formatDateTime(report.timestamp, state.lang))}</span>
+            </div>
+
+            ${supervisorControls}
+          </article>
+        `;
+      }).join("");
+    }
+
+    // ========================
+    // 7. AI Daily Summary Agent (Telugu)
+    // ========================
+    async function generateDailySummary() {
+      const container = document.getElementById("aiResultContainer");
+      const list = document.getElementById("aiBulletList");
+      const badge = document.getElementById("aiEngineBadge");
+      const btn = document.getElementById("aiSummaryBtn");
+
+      container.classList.remove("hidden");
+      list.innerHTML = `<li class="ai-loading">ఈ రోజు రిపోర్ట్‌లను విశ్లేషిస్తోంది... దయచేసి వేచి ఉండండి.</li>`;
+      btn.disabled = true;
+
+      const todayReports = state.reports.filter(r => isToday(r.timestamp));
+
+      if (todayReports.length === 0) {
+        list.innerHTML = `
+          <li class="flex items-start gap-2"><span>1️⃣</span><span>ఈ రోజు ఇంకా ఎటువంటి ఫీల్డ్ రిపోర్ట్‌లు నమోదు కాలేదు.</span></li>
+          <li class="flex items-start gap-2"><span>2️⃣</span><span>ఫీల్డ్ ఆపరేటర్లు కొత్త రిపోర్ట్‌లు పంపిన వెంటనే ఇక్కడ సారాంశం కనిపిస్తుంది.</span></li>
+          <li class="flex items-start gap-2"><span>3️⃣</span><span>అత్యవసర పనుల కోసం ఆపరేటర్లను సంప్రదించగలరు.</span></li>
+        `;
+        badge.textContent = "Smart AI";
+        btn.disabled = false;
+        return;
+      }
+
+      // Check if optional Gemini API key is configured
+      let apiKey = "";
+      try { apiKey = localStorage.getItem(API_KEY_STORAGE) || ""; } catch (e) {}
+
+      if (apiKey.trim()) {
+        try {
+          const bullets = await callGeminiSummarizer(apiKey.trim(), todayReports);
+          if (bullets && bullets.length > 0) {
+            badge.textContent = "Gemini AI";
+            renderSummaryBullets(bullets.slice(0, 3));
+            btn.disabled = false;
+            return;
+          }
+        } catch (err) {
+          console.warn("Gemini API fallback to Smart Built-in Agent:", err);
+        }
+      }
+
+      // Built-in Smart Telugu AI Summarizer (Works 100% offline/instant)
+      setTimeout(() => {
+        badge.textContent = "Smart AI";
+        const bullets = buildLocalTeluguSummary(todayReports);
+        renderSummaryBullets(bullets);
+        btn.disabled = false;
+      }, 450);
+    }
+
+    function buildLocalTeluguSummary(todayReports) {
+      const total = todayReports.length;
+      const inspections = todayReports.filter(r => r.workType === "inspection").length;
+      const repairs = todayReports.filter(r => r.workType === "repair").length;
+      const updates = todayReports.filter(r => r.workType === "daily_update").length;
+
+      const pendingList = todayReports.filter(r => r.status === "pending");
+      const inProgressList = todayReports.filter(r => r.status === "in_progress");
+      const completedList = todayReports.filter(r => r.status === "completed");
+
+      const locations = [...new Set(todayReports.map(r => r.location))].slice(0, 4).join(", ");
+
+      // Point 1: Total & Breakdown
+      const point1 = `ఈ రోజు ${locations} ప్రాంతాల్లో మొత్తం ${total} రిపోర్ట్‌లు నమోదయ్యాయి (తనిఖీలు: ${inspections}, మరమ్మతులు: ${repairs}, రోజువారీ అప్‌డేట్‌లు: ${updates}).`;
+
+      // Point 2: Urgent / Pending Highlights
+      let point2 = "";
+      if (pendingList.length > 0) {
+        const priorityRepair = pendingList.find(r => r.workType === "repair") || pendingList[0];
+        const shortNote = priorityRepair.details.length > 55
+          ? priorityRepair.details.slice(0, 55) + "..."
+          : priorityRepair.details;
+        point2 = `ప్రస్తుతం ${pendingList.length} పనులు పెండింగ్‌లో మరియు ${inProgressList.length} పనిలో ఉన్నాయి; ముఖ్యంగా ${priorityRepair.location}లో "${shortNote}" పై తక్షణ దృష్టి అవసరం.`;
+      } else if (inProgressList.length > 0) {
+        const activeLocs = [...new Set(inProgressList.map(r => r.location))].join(", ");
+        point2 = `పెండింగ్‌లో పనులు ఏవీ లేవు; ${activeLocs} ప్రాంతాల్లో ${inProgressList.length} పనులు ప్రస్తుతం కొనసాగుతున్నాయి.`;
+      } else {
+        point2 = `ఈ రోజు నమోదైన అన్ని పనులపై చర్యలు పూర్తయ్యాయి; ఎటువంటి పెండింగ్ సమస్యలు లేవు.`;
+      }
+
+      // Point 3: Completion Rate & Supervisor Action
+      const pct = Math.round((completedList.length / total) * 100);
+      let advice = "ఈ రోజు పనులు సకాలంలో పూర్తయ్యాయి.";
+      if (pendingList.some(r => r.workType === "repair")) {
+        advice = "పెండింగ్‌లో ఉన్న మరమ్మతు పనులకు తక్షణమే సిబ్బందిని కేటాయించగలరు.";
+      } else if (pendingList.length > 0 || inProgressList.length > 0) {
+        advice = "మిగిలిన పనుల పురోగతిని సాయంత్రం లోపు సమీక్షించండి.";
+      }
+      const point3 = `ఇప్పటివరకు ${completedList.length}/${total} పనులు (${pct}%) పూర్తయ్యాయి — ${advice}`;
+
+      return [point1, point2, point3];
+    }
+
+    async function callGeminiSummarizer(apiKey, todayReports) {
+      const compactData = todayReports.map(r => ({
+        location: r.location,
+        workType: r.workType,
+        details: r.details,
+        status: r.status,
+        operator: r.operator
+      }));
+
+      const prompt = `మీరు ఒక ఫీల్డ్ వర్క్ సూపర్‌వైజర్ AI అసిస్టెంట్. ఈ రోజు నమోదైన క్రింది ఫీల్డ్ రిపోర్ట్‌లను విశ్లేషించి, ఖచ్చితంగా 3 సంక్షిప్త మరియు స్పష్టమైన ముఖ్య అంశాలను (bullet points) తెలుగులో ఇవ్వండి. JSON array format లో ["point1", "point2", "point3"] లాగా మాత్రమే సమాధానం ఇవ్వండి.\n\nReports: ${JSON.stringify(compactData)}`;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+
+      if (!res.ok) throw new Error("API error");
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      const parsed = JSON.parse(text);
+      return Array.isArray(parsed) ? parsed : null;
+    }
+
+    function renderSummaryBullets(bullets) {
+      const icons = ["1️⃣", "2️⃣", "3️⃣"];
+      const list = document.getElementById("aiBulletList");
+      list.innerHTML = bullets.map((b, i) => `
+        <li class="flex items-start gap-2">
+          <span class="shrink-0">${icons[i] || "•"}</span>
+          <span>${escapeHtml(b)}</span>
+        </li>
+      `).join("");
+    }
+
+    // ========================
+    // 8. AI Settings Modal
+    // ========================
+    function openAiSettings() {
+      try {
+        document.getElementById("geminiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
+      } catch (e) {}
+      document.getElementById("aiModal").classList.remove("hidden");
+    }
+
+    function closeAiSettings() {
+      document.getElementById("aiModal").classList.add("hidden");
+    }
+
+    function saveAiKey() {
+      const val = document.getElementById("geminiKeyInput").value.trim();
+      try {
+        if (val) localStorage.setItem(API_KEY_STORAGE, val);
+        else localStorage.removeItem(API_KEY_STORAGE);
+      } catch (e) {}
+      closeAiSettings();
+      showToast(state.lang === "te" ? "AI సెట్టింగ్స్ సేవ్ అయ్యాయి." : "AI settings saved.");
+    }
+
+    // ========================
+    // 9. Initialize App
+    // ========================
+    loadReports();
+    applyTranslations();
+    renderApp();
+    updateLiveDateTime();
+    setInterval(updateLiveDateTime, 15000);
+  </script>
+</body>
+</html>
+```
+
+---
+
+### ఈ వెబ్ యాప్‌లో ఉన్న ముఖ్య ఫీచర్లు:
+
+1. **ద్విభాషా సపోర్ట్ (తెలుగు & ఇంగ్లీష్) & మొబైల్ డిజైన్:**
+   - పైన కుడివైపు ఉన్న **English / తెలుగు** బటన్‌తో మొత్తం యాప్ భాషను ఒక్క క్లిక్‌తో మార్చుకోవచ్చు.
+   - మొబైల్ స్క్రీన్‌లకు సరిపోయేలా కార్డులు, పెద్ద బటన్లు మరియు సులభమైన నావిగేషన్‌తో రూపొందించబడింది.
+
+2. **యూజర్ రోల్స్ (ఫీల్డ్ ఆపరేటర్ & సూపర్‌వైజర్):**
+   - **ఫీల్డ్ ఆపరేటర్:** కొత్త రిపోర్ట్ నమోదు చేయవచ్చు, ఆపరేటర్ పేరు ఎంచుకొని తాము పంపిన రిపోర్ట్‌ల స్థితిని చూడవచ్చు.
+   - **సూపర్‌వైజర్:** ఆపరేటర్లందరి రిపోర్ట్‌లను చూసి, ప్రతి కార్డుపై ఉన్న డ్రాప్‌డౌన్ ద్వారా స్థితిని **"పెండింగ్"**, **"పనిలో ఉంది"**, లేదా **"పూర్తయింది"**గా తక్షణమే మార్చవచ్చు.
+
+3. **రిపోర్ట్ ఫారమ్ & ఆటోమేటిక్ ఫీల్డ్‌లు:**
+   - గ్రామం / లొకేషన్, పని రకం (`తనిఖీ`, `మరమ్మతు`, `రోజువారీ అప్‌డేట్`), వివరాలు నమోదు చేయవచ్చు.
+   - తేదీ & సమయం ఆటోమేటిక్‌గా నమోదవుతాయి, స్థితి డిఫాల్ట్‌గా **"పెండింగ్"** ఉంటుంది.
+
+4. **డ్యాష్‌బోర్డ్, ఫిల్టర్లు & AI రోజువారీ సారాంశ ఏజెంట్:**
+   - పైన **మొత్తం రిపోర్ట్‌లు**, **పెండింగ్**, **పూర్తయినవి** కార్డులు కనిపిస్తాయి.
+   - **లొకేషన్** మరియు **స్థితి** ఆధారంగా రిపోర్ట్‌లను ఫిల్టర్ చేయవచ్చు.
+   - **"రోజువారీ సారాంశం"** బటన్ నొక్కితే, ఆ రోజు నమోదైన రిపోర్ట్‌లను విశ్లేషించి **3 ముఖ్య అంశాలుగా తెలుగులో** చూపిస్తుంది. *(ఇది ఇంటర్నెట్/API Key లేకుండానే బిల్ట్-ఇన్ Smart AI తో పనిచేస్తుంది; కావాలనుకుంటే పైన ఉన్న ⚙️ సెట్టింగ్స్ ఐకాన్ ద్వారా మీ Gemini API Key కూడా జోడించవచ్చు).*
