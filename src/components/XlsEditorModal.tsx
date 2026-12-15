@@ -7,13 +7,16 @@ import {
   FileSpreadsheet,
   Lock,
   Plus,
+  RefreshCw,
   Save,
   ShieldCheck,
   Unlock,
   X,
 } from "lucide-react";
 import type { TranslationBundle } from "../i18n";
+import type { FieldReport } from "../types";
 import {
+  createPmajayCollectorWorkbook,
   evaluateCell,
   exportWorkbookModelToBinary,
   loadWorkbookForEditing,
@@ -27,6 +30,7 @@ import {
 
 interface XlsEditorModalProps {
   template: SavedXlsTemplate;
+  reports: FieldReport[];
   t: TranslationBundle;
   onSave: (updated: SavedXlsTemplate) => Promise<void>;
   onClose: () => void;
@@ -35,11 +39,13 @@ interface XlsEditorModalProps {
 
 export const XlsEditorModal: React.FC<XlsEditorModalProps> = ({
   template,
+  reports,
   t,
   onSave,
   onClose,
   onNotify,
 }) => {
+  const baseBinaryRef = useRef<ArrayBuffer>(template.binary);
   const [name, setName] = useState(template.name);
   const [model, setModel] = useState<EditableWorkbookModel>(() =>
     loadWorkbookForEditing(template.binary)
@@ -96,6 +102,30 @@ export const XlsEditorModal: React.FC<XlsEditorModalProps> = ({
   };
 
   const currentGrid = model.sheets[activeSheet];
+  const mergeLayout = useMemo(() => {
+    const origins = new Map<string, { rowSpan: number; colSpan: number }>();
+    const covered = new Set<string>();
+    const merges = currentGrid?.merges ?? [];
+    for (const m of merges) {
+      const r1 = Math.min(m.s.r, m.e.r);
+      const r2 = Math.max(m.s.r, m.e.r);
+      const c1 = Math.min(m.s.c, m.e.c);
+      const c2 = Math.max(m.s.c, m.e.c);
+      origins.set(`${r1}:${c1}`, {
+        rowSpan: r2 - r1 + 1,
+        colSpan: c2 - c1 + 1,
+      });
+      for (let rr = r1; rr <= r2; rr++) {
+        for (let cc = c1; cc <= c2; cc++) {
+          if (rr !== r1 || cc !== c1) {
+            covered.add(`${rr}:${cc}`);
+          }
+        }
+      }
+    }
+    return { origins, covered };
+  }, [currentGrid]);
+
   const selectedKey = `${selectedCell.r}:${selectedCell.c}`;
   const selectedCellRaw = currentGrid?.cells[selectedKey]?.raw ?? "";
   const selectedAddr = XLSX.utils.encode_cell(selectedCell);
@@ -385,6 +415,37 @@ export const XlsEditorModal: React.FC<XlsEditorModalProps> = ({
     setSelectedCell({ r: 0, c: 0 });
   };
 
+  const handleExtractSectionsIntoSheet = () => {
+    const {
+      binary,
+      cellRules: pmajayRules,
+      extractedRowCount,
+    } = createPmajayCollectorWorkbook(reports);
+    const freshModel = loadWorkbookForEditing(binary);
+    const pmajayGrid = freshModel.sheets["PMAJAY_Review"];
+    if (!pmajayGrid) return;
+
+    baseBinaryRef.current = binary;
+    setEditingInline(false);
+    setModel((prev) => ({
+      sheetOrder: prev.sheetOrder.includes("PMAJAY_Review")
+        ? prev.sheetOrder
+        : ["PMAJAY_Review", ...prev.sheetOrder],
+      sheets: {
+        ...prev.sheets,
+        PMAJAY_Review: pmajayGrid,
+      },
+    }));
+    setCellRules((prev) => ({
+      ...prev,
+      PMAJAY_Review: pmajayRules["PMAJAY_Review"] ?? {},
+    }));
+    setActiveSheet("PMAJAY_Review");
+    setSelectedCell({ r: 5, c: 1 });
+    setDirty(true);
+    onNotify(t.toastPmajayExtracted(extractedRowCount));
+  };
+
   const buildUpdatedTemplate = (): SavedXlsTemplate => {
     if (editingInline && !selectedAccess.isLocked) {
       const sheet = model.sheets[activeSheet];
@@ -396,7 +457,7 @@ export const XlsEditorModal: React.FC<XlsEditorModalProps> = ({
     }
 
     const { binary, formulaCount } = exportWorkbookModelToBinary(
-      template.binary,
+      baseBinaryRef.current,
       model
     );
     const nextTargetSheet = model.sheetOrder.includes(template.targetSheet)
@@ -507,6 +568,17 @@ export const XlsEditorModal: React.FC<XlsEditorModalProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            {model.sheetOrder.includes("PMAJAY_Review") && (
+              <button
+                type="button"
+                disabled={reports.length === 0}
+                onClick={handleExtractSectionsIntoSheet}
+                className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-45 text-xs font-semibold text-emerald-900 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+              >
+                <RefreshCw className="w-3.5 h-3.5 shrink-0" />
+                <span>{t.editorExtractSectionsBtn}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={handleAddRow}
@@ -738,6 +810,15 @@ export const XlsEditorModal: React.FC<XlsEditorModalProps> = ({
                         {r + 1}
                       </td>
                       {Array.from({ length: currentGrid.colCount }, (_, c) => {
+                        const cellKeyStr = `${r}:${c}`;
+                        if (mergeLayout.covered.has(cellKeyStr)) {
+                          return null;
+                        }
+                        const mergeSpan = mergeLayout.origins.get(cellKeyStr);
+                        const isMergedCell = Boolean(
+                          mergeSpan &&
+                            (mergeSpan.colSpan > 1 || mergeSpan.rowSpan > 1)
+                        );
                         const isSelected =
                           selectedCell.r === r && selectedCell.c === c;
                         const isCellEditing = isSelected && editingInline;
@@ -755,7 +836,7 @@ export const XlsEditorModal: React.FC<XlsEditorModalProps> = ({
                         } else if (access.isLocked && access.lockReason === "formula") {
                           cellBg = "bg-emerald-50/55 text-emerald-950";
                         } else if (access.isLocked) {
-                          cellBg = "bg-slate-100/90 text-slate-500";
+                          cellBg = "bg-slate-100/90 text-slate-600";
                         } else if (isEmptyRequired) {
                           cellBg = "bg-amber-50/75 text-slate-900";
                         } else if (access.isRequired) {
@@ -767,9 +848,13 @@ export const XlsEditorModal: React.FC<XlsEditorModalProps> = ({
                         return (
                           <td
                             key={c}
+                            rowSpan={mergeSpan?.rowSpan}
+                            colSpan={mergeSpan?.colSpan}
                             onClick={() => selectCell(r, c)}
                             onDoubleClick={() => startInlineEdit(r, c)}
-                            className={`h-8 min-w-[130px] max-w-[260px] border border-slate-200 p-0 relative ${
+                            className={`min-h-[32px] ${
+                              isMergedCell ? "h-auto" : "h-8 max-w-[260px]"
+                            } min-w-[130px] border border-slate-200 p-0 relative ${
                               isSelected
                                 ? "ring-2 ring-inset ring-indigo-600 z-10"
                                 : ""
@@ -814,16 +899,24 @@ export const XlsEditorModal: React.FC<XlsEditorModalProps> = ({
                                 title={
                                   access.isLocked
                                     ? access.lockReason === "formula"
-                                      ? `${t.editorLockedFormulaBadge}: ${currentGrid.cells[`${r}:${c}`]?.raw ?? ""}`
+                                      ? `${t.editorLockedFormulaBadge}: ${currentGrid.cells[cellKeyStr]?.raw ?? ""}`
                                       : t.editorLockedCellBadge
                                     : evalRes.isFormula
-                                      ? `${currentGrid.cells[`${r}:${c}`]?.raw ?? ""} => ${evalRes.display}`
+                                      ? `${currentGrid.cells[cellKeyStr]?.raw ?? ""} => ${evalRes.display}`
                                       : evalRes.display
                                 }
-                                className={`w-full h-full px-2 flex items-center gap-1 truncate ${
+                                className={`w-full h-full px-2 flex items-center gap-1 ${
+                                  isMergedCell
+                                    ? "py-1 whitespace-pre-line break-words justify-center text-center leading-snug font-semibold"
+                                    : "truncate"
+                                } ${
                                   access.isLocked ? "cursor-not-allowed" : "cursor-cell"
                                 } ${
-                                  isNum ? "justify-end font-mono tabular-nums" : "justify-start"
+                                  !isMergedCell && isNum
+                                    ? "justify-end font-mono tabular-nums"
+                                    : !isMergedCell
+                                      ? "justify-start"
+                                      : ""
                                 } ${evalRes.isFormula ? "font-semibold" : ""}`}
                               >
                                 {access.isRequired && (
@@ -834,7 +927,9 @@ export const XlsEditorModal: React.FC<XlsEditorModalProps> = ({
                                     *
                                   </span>
                                 )}
-                                <span className="truncate">{evalRes.display}</span>
+                                <span className={isMergedCell ? "" : "truncate"}>
+                                  {evalRes.display}
+                                </span>
                                 {access.isLocked && isSelected && (
                                   <Lock className="w-3 h-3 text-slate-400 shrink-0 ml-auto" />
                                 )}

@@ -1,16 +1,22 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Clock, Plus } from "lucide-react";
 import { formatDateTime } from "../data/demoReports";
+import { OPERATORS } from "../i18n";
 import type { TranslationBundle } from "../i18n";
 import type { EntryType, Language, WorkType } from "../types";
+import { KRISHNA_MANDAL_DIRECTORY } from "../utils/pmajayExtractor";
 
 interface ReportFormProps {
   lang: Language;
   t: TranslationBundle;
   entryType: EntryType;
+  isSupervisorAccess?: boolean;
+  defaultSection?: string;
+  availableSections?: string[] | null;
   onSubmitReport: (data: {
     entryType: EntryType;
     fileNumber: string;
+    section?: string;
     location: string;
     workType: WorkType;
     details: string;
@@ -20,14 +26,101 @@ interface ReportFormProps {
   }) => void;
 }
 
+function inferSectionFromLocation(loc: string): string | null {
+  const lower = loc.toLowerCase();
+  if (!lower.trim()) return null;
+  if (lower.includes("avanigadda") || lower.includes("అవనిగడ్డ")) return "AE/AEE Avanigadda";
+  if (lower.includes("challapalli") || lower.includes("challapalle") || lower.includes("చల్లపల్లి")) {
+    return "AE/AEE Challapalli";
+  }
+  if (lower.includes("koduru") || lower.includes("kodur") || lower.includes("కోడూరు")) {
+    return "AE/AEE Koduru";
+  }
+  if (lower.includes("mopidevi") || lower.includes("మోపిదేవి")) return "AE/AEE Mopidevi";
+  if (lower.includes("ghantasala") || lower.includes("gantasala") || lower.includes("ఘంటసాల")) return "AE/AEE Ghantasala";
+  if (lower.includes("nagayalanka") || lower.includes("నగాయలంక") || lower.includes("నాగాయలంక")) {
+    return "AE/AEE Nagayalanka";
+  }
+  if (lower.includes("machilipatnam") || lower.includes("mtm") || lower.includes("bandar") || lower.includes("మచిలీపట్నం") || lower.includes("బందరు")) {
+    return "AEE Machilipatnam";
+  }
+  if (lower.includes("pedana") || lower.includes("పెడన")) return "AEE Pedana";
+  if (lower.includes("bantumilli") || lower.includes("బంటుమిల్లి")) return "AEE Bantumilli";
+  if (lower.includes("kruthivennu") || lower.includes("krithivennu") || lower.includes("కృతివెన్ను")) {
+    return "AEE Kruthivennu";
+  }
+  if (lower.includes("guduru") || lower.includes("gudur") || lower.includes("గూడూరు")) {
+    return "AEE Guduru";
+  }
+  if (lower.includes("gudiwada") || lower.includes("gudivada") || lower.includes("గుడివాడ")) {
+    return "AEE Gudiwada";
+  }
+  if (lower.includes("gudlavalleru") || lower.includes("గుడ్లవల్లేరు")) return "AEE Gudlavalleru";
+  if (lower.includes("nandivada") || lower.includes("నందివాడ")) return "AEE Nandivada";
+  if (lower.includes("pamarru") || lower.includes("పామర్రు")) return "AEE Pamarru";
+  if (lower.includes("movva") || lower.includes("మొవ్వ")) return "AEE Movva";
+  if (lower.includes("pedaparupudi") || lower.includes("పెదపారుపూడి")) return "AEE Pedaparupudi";
+  if (lower.includes("pamidimukkala") || lower.includes("పామిడిముక్కల")) return "AEE Pamidimukkala";
+  if (lower.includes("thotlavalluru") || lower.includes("totlavalluru") || lower.includes("తోట్లవల్లూరు")) {
+    return "AEE Thotlavalluru";
+  }
+  if (lower.includes("gannavaram") || lower.includes("గన్నవరం")) return "AEE Gannavaram";
+  if (lower.includes("unguturu") || lower.includes("ఉంగుటూరు")) return "AEE Unguturu";
+  if (lower.includes("bapulapadu") || lower.includes("బాపులపాడు")) return "AEE Bapulapadu";
+  if (lower.includes("uyyuru") || lower.includes("vuyyuru") || lower.includes("ఉయ్యూరు")) {
+    return "AEE Uyyuru";
+  }
+  if (lower.includes("kankipadu") || lower.includes("కంకిపాడు")) return "AEE Kankipadu";
+  if (lower.includes("penamaluru") || lower.includes("పెనమలూరు")) return "AEE Penamaluru";
+  if (lower.includes("qa&qc") || lower.includes("qa/qc") || lower.includes("qa qc") || lower.includes("quality")) {
+    return "DEE QA&QC";
+  }
+  if (lower.includes("special dee")) return "Special DEE";
+  if (lower.includes("special aee") || lower.includes("special ae")) return "Special AEE";
+  if (
+    lower.includes("accounts") ||
+    lower.includes("bill") ||
+    lower.includes("dao") ||
+    lower.includes("divisional accounts") ||
+    lower.includes("manager")
+  ) {
+    return "DAO";
+  }
+  if (lower.includes("executive engineer")) return "EE";
+  if (lower.includes("lab") || lower.includes("testing") || lower.includes("ల్యాబ్")) {
+    return "Water Testing Lab";
+  }
+  return null;
+}
+
 export const ReportForm: React.FC<ReportFormProps> = ({
   lang,
   t,
   entryType,
+  isSupervisorAccess = false,
+  defaultSection,
+  availableSections = null,
   onSubmitReport,
 }) => {
+  const selectableOperators = useMemo(
+    () =>
+      availableSections
+        ? OPERATORS.filter((o) => availableSections.includes(o.value))
+        : OPERATORS,
+    [availableSections]
+  );
+
+  const fallbackSection =
+    (defaultSection && selectableOperators.some((o) => o.value === defaultSection)
+      ? defaultSection
+      : selectableOperators[0]?.value) ||
+    defaultSection ||
+    OPERATORS[0].value;
+
   const [isOpen, setIsOpen] = useState(true);
   const [fileNumber, setFileNumber] = useState("");
+  const [targetSection, setTargetSection] = useState(fallbackSection);
+  const [sectionManuallyPicked, setSectionManuallyPicked] = useState(false);
   const [location, setLocation] = useState("");
   const [workType, setWorkType] = useState<WorkType>("inspection");
   const [details, setDetails] = useState("");
@@ -38,6 +131,18 @@ export const ReportForm: React.FC<ReportFormProps> = ({
     formatDateTime(new Date().toISOString(), lang)
   );
 
+  const canPickMultipleSections =
+    isSupervisorAccess && selectableOperators.length > 1;
+
+  useEffect(() => {
+    if (
+      !sectionManuallyPicked ||
+      !selectableOperators.some((o) => o.value === targetSection)
+    ) {
+      setTargetSection(fallbackSection);
+    }
+  }, [fallbackSection, selectableOperators, sectionManuallyPicked, targetSection]);
+
   useEffect(() => {
     setLiveTime(formatDateTime(new Date().toISOString(), lang));
     const timer = window.setInterval(() => {
@@ -45,6 +150,16 @@ export const ReportForm: React.FC<ReportFormProps> = ({
     }, 15000);
     return () => window.clearInterval(timer);
   }, [lang]);
+
+  const handleLocationChange = (nextLocation: string) => {
+    setLocation(nextLocation);
+    if (canPickMultipleSections && !sectionManuallyPicked) {
+      const inferred = inferSectionFromLocation(nextLocation);
+      if (inferred && selectableOperators.some((o) => o.value === inferred)) {
+        setTargetSection(inferred);
+      }
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,6 +170,7 @@ export const ReportForm: React.FC<ReportFormProps> = ({
     onSubmitReport({
       entryType,
       fileNumber: entryType === "report" ? "" : fileNumber.trim().slice(0, 60),
+      section: canPickMultipleSections ? targetSection : undefined,
       location: trimmedLoc,
       workType,
       details: trimmedDetails,
@@ -70,6 +186,8 @@ export const ReportForm: React.FC<ReportFormProps> = ({
     setWorkRecordedDate("");
     setWorkCheckMeasuredDate("");
     setQaQcDate("");
+    setSectionManuallyPicked(false);
+    setTargetSection(fallbackSection);
   };
 
   return (
@@ -161,6 +279,32 @@ export const ReportForm: React.FC<ReportFormProps> = ({
             </div>
           )}
 
+          {canPickMultipleSections && (
+            <div>
+              <label
+                htmlFor="report-assign-section"
+                className="block text-sm font-semibold text-indigo-900 mb-1.5"
+              >
+                {t.lblSectionToAssign} <span className="text-rose-600">*</span>
+              </label>
+              <select
+                id="report-assign-section"
+                value={targetSection}
+                onChange={(e) => {
+                  setTargetSection(e.target.value);
+                  setSectionManuallyPicked(true);
+                }}
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/40 text-sm font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:border-indigo-600"
+              >
+                {selectableOperators.map((op) => (
+                  <option key={op.value} value={op.value}>
+                    {lang === "te" ? op.te : op.en}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div>
             <label
               htmlFor="report-location"
@@ -170,14 +314,23 @@ export const ReportForm: React.FC<ReportFormProps> = ({
             </label>
             <input
               id="report-location"
+              list="mandal-section-suggestions"
               type="text"
               required
               maxLength={120}
               value={location}
-              onChange={(e) => setLocation(e.target.value)}
+              onChange={(e) => handleLocationChange(e.target.value)}
               placeholder={t.phLocation}
               className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:border-indigo-600"
             />
+            <datalist id="mandal-section-suggestions">
+              {KRISHNA_MANDAL_DIRECTORY.map((m) => (
+                <option key={m.mandal} value={`${m.mandal} Mandal`} />
+              ))}
+              <option value="Accounts" />
+              <option value="Executive Desk" />
+              <option value="Rural Water Supply" />
+            </datalist>
           </div>
 
           <div>

@@ -1,23 +1,49 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  Check,
   Clock,
+  Copy,
   Download,
+  ExternalLink,
+  FileDown,
   FileSpreadsheet,
   Pencil,
   Plus,
+  Presentation,
   SlidersHorizontal,
+  Sparkles,
+  Table2,
   Trash2,
   Upload,
 } from "lucide-react";
+import * as XLSX from "xlsx";
 import { formatDateTime } from "../data/demoReports";
 import { getOperatorDisplayName } from "../i18n";
 import type { TranslationBundle } from "../i18n";
-import type { EntryType, FieldReport, Language, UserRole } from "../types";
+import type {
+  AiFinalReportDeck,
+  EntryType,
+  FieldReport,
+  Language,
+  LinkedGoogleSheetInfo,
+  UserRole,
+} from "../types";
 import {
   buildAllCategoriesWorkbookBuffer,
+  exportAiDeckToPdf,
+  exportAiDeckToPptx,
+  exportAllCategoriesPdf,
+  exportAllCategoriesPpt,
   exportAllCategoriesWorkbook,
 } from "../utils/exportReports";
-import { createBlankAutoCalculatedWorkbook } from "../utils/xlsSheetEditor";
+import {
+  createLinkedGoogleSheetFromDeck,
+  generateAiFinalReportDeck,
+} from "../utils/aiReportClient";
+import {
+  createBlankAutoCalculatedWorkbook,
+  createPmajayCollectorWorkbook,
+} from "../utils/xlsSheetEditor";
 import {
   createTemplateFromBuffer,
   deleteXlsTemplate,
@@ -39,6 +65,9 @@ interface AutomatedXlsPanelProps {
   role: UserRole;
   reports: FieldReport[];
   onNotify: (msg: string) => void;
+  onOpenLivePresentation: (deck: AiFinalReportDeck) => void;
+  linkedGoogleSheet: LinkedGoogleSheetInfo | null;
+  onLinkedSheetCreated: (info: LinkedGoogleSheetInfo) => void;
 }
 
 interface AutoXlsSettings {
@@ -107,6 +136,9 @@ export const AutomatedXlsPanel: React.FC<AutomatedXlsPanelProps> = ({
   role,
   reports,
   onNotify,
+  onOpenLivePresentation,
+  linkedGoogleSheet,
+  onLinkedSheetCreated,
 }) => {
   const storageKey = `dvr-auto-xls:${userId}`;
   const [settings, setSettings] = useState<AutoXlsSettings>(() =>
@@ -119,6 +151,15 @@ export const AutomatedXlsPanel: React.FC<AutomatedXlsPanelProps> = ({
   );
   const [templateError, setTemplateError] = useState<string | null>(null);
   const [uploadingTemplate, setUploadingTemplate] = useState(false);
+  const [exportingFormat, setExportingFormat] = useState<"pdf" | "pptx" | null>(
+    null
+  );
+  const [aiFormSourceId, setAiFormSourceId] = useState<string>("");
+  const [aiDeckBusy, setAiDeckBusy] = useState<"live" | "ppt" | "pdf" | "gsheet" | null>(
+    null
+  );
+  const [aiDeckError, setAiDeckError] = useState<string | null>(null);
+  const [copiedLinkedUrl, setCopiedLinkedUrl] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const reportsRef = useRef(reports);
@@ -212,6 +253,123 @@ export const AutomatedXlsPanel: React.FC<AutomatedXlsPanelProps> = ({
       }
       return updated;
     });
+  };
+
+  const handleExportAllPdf = async () => {
+    if (reports.length === 0 || exportingFormat) return;
+    setExportingFormat("pdf");
+    try {
+      const sectionLabel =
+        role === "supervisor"
+          ? t.roleSupervisor
+          : getOperatorDisplayName(userSection, lang);
+      await exportAllCategoriesPdf({
+        reports,
+        sectionLabel,
+        lang,
+        t,
+      });
+      onNotify(t.toastPdfDownloaded);
+    } finally {
+      setExportingFormat(null);
+    }
+  };
+
+  const handleExportAllPpt = async () => {
+    if (reports.length === 0 || exportingFormat) return;
+    setExportingFormat("pptx");
+    try {
+      const sectionLabel =
+        role === "supervisor"
+          ? t.roleSupervisor
+          : getOperatorDisplayName(userSection, lang);
+      await exportAllCategoriesPpt({
+        reports,
+        sectionLabel,
+        lang,
+        t,
+      });
+      onNotify(t.toastPptDownloaded);
+    } finally {
+      setExportingFormat(null);
+    }
+  };
+
+  const handleRunAiFinalAction = async (
+    action: "live" | "ppt" | "pdf" | "gsheet"
+  ) => {
+    if (aiDeckBusy) return;
+    const selectedTpl = aiFormSourceId
+      ? templates.find((tpl) => tpl.id === aiFormSourceId)
+      : undefined;
+    if (reports.length === 0 && !selectedTpl) return;
+
+    setAiDeckError(null);
+    setAiDeckBusy(action);
+    try {
+      const sectionLabel =
+        role === "supervisor"
+          ? `${t.roleSupervisor} (${getOperatorDisplayName(userSection, lang)})`
+          : getOperatorDisplayName(userSection, lang);
+
+      const attachments = [];
+      let formTitle = sectionLabel;
+      if (selectedTpl) {
+        formTitle = selectedTpl.name;
+        const wb = XLSX.read(selectedTpl.binary, { type: "array" });
+        const sections: string[] = [];
+        for (const sName of wb.SheetNames.slice(0, 5)) {
+          const ws = wb.Sheets[sName];
+          if (!ws) continue;
+          sections.push(`--- Sheet: ${sName} ---\n${XLSX.utils.sheet_to_csv(ws, { blankrows: false })}`);
+        }
+        attachments.push({
+          id: selectedTpl.id,
+          kind: "excel" as const,
+          name: selectedTpl.name,
+          extractedText: sections.join("\n\n").slice(0, 42000),
+        });
+      }
+
+      const deck = await generateAiFinalReportDeck({
+        reports,
+        attachments,
+        sectionLabel,
+        formTitle,
+        lang,
+      });
+
+      if (action === "live") {
+        onOpenLivePresentation(deck);
+      } else if (action === "ppt") {
+        await exportAiDeckToPptx(deck, lang, t, "ai-final-presentation");
+        onNotify(t.toastPptDownloaded);
+      } else if (action === "pdf") {
+        await exportAiDeckToPdf(deck, lang, t, "ai-final-report");
+        onNotify(t.toastPdfDownloaded);
+      } else if (action === "gsheet") {
+        const linked = await createLinkedGoogleSheetFromDeck(deck, lang);
+        onLinkedSheetCreated(linked);
+        onNotify(t.toastGoogleSheetLinked);
+      }
+    } catch (err) {
+      setAiDeckError(
+        err instanceof Error ? err.message : "Unable to generate AI final report."
+      );
+    } finally {
+      setAiDeckBusy(null);
+    }
+  };
+
+  const handleCopyLinkedUrl = async () => {
+    if (!linkedGoogleSheet?.spreadsheetUrl) return;
+    try {
+      await navigator.clipboard.writeText(linkedGoogleSheet.spreadsheetUrl);
+      setCopiedLinkedUrl(true);
+      window.setTimeout(() => setCopiedLinkedUrl(false), 1800);
+    } catch {
+      // Clipboard unavailable
+    }
   };
 
   useEffect(() => {
@@ -354,6 +512,41 @@ export const AutomatedXlsPanel: React.FC<AutomatedXlsPanelProps> = ({
     }
   };
 
+  const handleCreatePmajayFormat = async () => {
+    setTemplateError(null);
+    try {
+      const { binary, cellRules, extractedRowCount } =
+        createPmajayCollectorWorkbook(reports);
+      const baseTpl = createTemplateFromBuffer(
+        binary,
+        "PMAJAY-Works-Collector-Review-24-07-2026.xlsx",
+        userId
+      );
+      const { columns } = detectSheetColumns(binary, "PMAJAY_Review", 3);
+      const tpl: SavedXlsTemplate = {
+        ...baseTpl,
+        name: "PMAJAY Collector Review (EE / 24-07-2026)",
+        targetSheet: "PMAJAY_Review",
+        headerRow: 3,
+        startRow: 6,
+        columns,
+        cellRules,
+      };
+      await saveXlsTemplate(tpl);
+      setTemplates((prev) => [tpl, ...prev]);
+      setCellEditorTemplateId(tpl.id);
+      onNotify(
+        extractedRowCount > 0
+          ? t.toastPmajayExtracted(extractedRowCount)
+          : t.toastPmajayCreated
+      );
+    } catch (err) {
+      setTemplateError(
+        err instanceof Error ? err.message : t.tplErrorInvalid
+      );
+    }
+  };
+
   const handleFillDownloadTemplate = (tpl: SavedXlsTemplate) => {
     if (reports.length === 0) return;
     try {
@@ -406,8 +599,8 @@ export const AutomatedXlsPanel: React.FC<AutomatedXlsPanelProps> = ({
 
   return (
     <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <FileSpreadsheet className="w-4 h-4 text-emerald-700 shrink-0" />
             <h2 className="text-base font-semibold text-slate-900 tracking-tight">
@@ -419,15 +612,171 @@ export const AutomatedXlsPanel: React.FC<AutomatedXlsPanelProps> = ({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => runFullExport(false)}
-          disabled={reports.length === 0}
-          className="min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-45 disabled:pointer-events-none text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-        >
-          <Download className="w-3.5 h-3.5 shrink-0" />
-          <span>{t.autoXlsDownloadNow}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => runFullExport(false)}
+            disabled={reports.length === 0}
+            className="min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-45 disabled:pointer-events-none text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+          >
+            <Download className="w-3.5 h-3.5 shrink-0" />
+            <span>{t.autoXlsDownloadNow}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportAllPdf}
+            disabled={reports.length === 0 || exportingFormat !== null}
+            className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-45 disabled:pointer-events-none text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+          >
+            <FileDown className="w-3.5 h-3.5 text-rose-700 shrink-0" />
+            <span>
+              {exportingFormat === "pdf" ? t.exportingLabel : t.autoPdfDownloadNow}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportAllPpt}
+            disabled={reports.length === 0 || exportingFormat !== null}
+            className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-45 disabled:pointer-events-none text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+          >
+            <Presentation className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+            <span>
+              {exportingFormat === "pptx" ? t.exportingLabel : t.autoPptDownloadNow}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* AI Final Report -> Live PPT, PPT, PDF & Linked Google Sheet */}
+      <div className="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/60 space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-indigo-700 shrink-0" />
+              <h3 className="text-xs sm:text-sm font-bold text-indigo-950">
+                {t.aiFinalBarTitle}
+              </h3>
+            </div>
+            <p className="text-[11px] text-indigo-900/80 mt-0.5 leading-relaxed">
+              {t.aiFinalBarSubtitle}
+            </p>
+          </div>
+
+          {templates.length > 0 && (
+            <select
+              aria-label={t.tplAutoFormatLabel}
+              value={aiFormSourceId}
+              onChange={(e) => setAiFormSourceId(e.target.value)}
+              className="min-h-[34px] max-w-[240px] px-2.5 py-1 rounded-lg border border-indigo-200 bg-white text-xs text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+            >
+              <option value="">{t.tplDefaultWorkbook}</option>
+              {templates.map((tpl) => (
+                <option key={tpl.id} value={tpl.id}>
+                  {tpl.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={(reports.length === 0 && !aiFormSourceId) || aiDeckBusy !== null}
+            onClick={() => void handleRunAiFinalAction("live")}
+            className="min-h-[38px] px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <Presentation className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {aiDeckBusy === "live" ? t.aiAnalyzingPreparing : t.aiPrepareLivePptBtn}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            disabled={(reports.length === 0 && !aiFormSourceId) || aiDeckBusy !== null}
+            onClick={() => void handleRunAiFinalAction("ppt")}
+            className="min-h-[38px] px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 disabled:opacity-45 text-amber-950 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <Presentation className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+            <span>
+              {aiDeckBusy === "ppt" ? t.aiAnalyzingPreparing : t.aiPreparePptBtn}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            disabled={(reports.length === 0 && !aiFormSourceId) || aiDeckBusy !== null}
+            onClick={() => void handleRunAiFinalAction("pdf")}
+            className="min-h-[38px] px-3 py-1.5 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 disabled:opacity-45 text-rose-950 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <FileDown className="w-3.5 h-3.5 text-rose-700 shrink-0" />
+            <span>
+              {aiDeckBusy === "pdf" ? t.aiAnalyzingPreparing : t.aiPreparePdfBtn}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            disabled={(reports.length === 0 && !aiFormSourceId) || aiDeckBusy !== null}
+            onClick={() => void handleRunAiFinalAction("gsheet")}
+            className="min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <Table2 className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {aiDeckBusy === "gsheet"
+                ? t.creatingGoogleSheet
+                : t.aiPrepareGoogleSheetBtn}
+            </span>
+          </button>
+        </div>
+
+        {aiDeckError && (
+          <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+            {aiDeckError}
+          </p>
+        )}
+
+        {linkedGoogleSheet && (
+          <div className="p-2.5 rounded-lg border border-emerald-300 bg-emerald-50 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="min-w-0 flex items-center gap-2 text-emerald-950">
+              <Table2 className="w-4 h-4 text-emerald-700 shrink-0" />
+              <div className="min-w-0">
+                <p className="font-semibold truncate">
+                  {t.linkedSheetTag}: {linkedGoogleSheet.title}
+                </p>
+                <p className="text-[11px] text-emerald-700 truncate">
+                  {linkedGoogleSheet.spreadsheetUrl}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => void handleCopyLinkedUrl()}
+                className="min-h-[32px] px-2.5 py-1 rounded-md border border-emerald-300 bg-white hover:bg-emerald-100 text-emerald-900 text-[11px] font-semibold inline-flex items-center gap-1"
+              >
+                {copiedLinkedUrl ? (
+                  <Check className="w-3 h-3" />
+                ) : (
+                  <Copy className="w-3 h-3" />
+                )}
+                <span>{copiedLinkedUrl ? t.assistantCopied : t.copySheetLinkBtn}</span>
+              </button>
+              <a
+                href={linkedGoogleSheet.spreadsheetUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[32px] px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+              >
+                <span>{t.openLinkedSheetBtn}</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="pt-3 border-t border-slate-100 space-y-3">
@@ -570,6 +919,15 @@ export const AutomatedXlsPanel: React.FC<AutomatedXlsPanelProps> = ({
             >
               <Plus className="w-3.5 h-3.5 text-slate-700 shrink-0" />
               <span>{t.tplCreateBlankBtn}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCreatePmajayFormat}
+              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+              <span>{t.tplCreatePmajayBtn}</span>
             </button>
           </div>
         </div>
@@ -820,6 +1178,7 @@ export const AutomatedXlsPanel: React.FC<AutomatedXlsPanelProps> = ({
       {activeCellEditorTemplate && (
         <XlsEditorModal
           template={activeCellEditorTemplate}
+          reports={reports}
           t={t}
           onSave={updateTemplate}
           onClose={() => setCellEditorTemplateId(null)}

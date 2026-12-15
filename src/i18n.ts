@@ -25,17 +25,41 @@ export const OPERATORS: OperatorOption[] = [
   { value: "AB Section Table 7", te: "AB సెక్షన్ టేబుల్ 7", en: "AB Section Table 7" },
   { value: "AB Section Table 8", te: "AB సెక్షన్ టేబుల్ 8", en: "AB Section Table 8" },
   { value: "AB Section Table 9", te: "AB సెక్షన్ టేబుల్ 9", en: "AB Section Table 9" },
-  { value: "AE/AEE", te: "AE/AEE", en: "AE/AEE" },
-  { value: "AE/AEE Avanigadda", te: "AE/AEE అవనిగడ్డ", en: "AE/AEE Avanigadda" },
-  { value: "AE/AEE Challapalli", te: "AE/AEE చల్లపల్లి", en: "AE/AEE Challapalli" },
-  { value: "AE/AEE Koduru", te: "AE/AEE కోడూరు", en: "AE/AEE Koduru" },
-  { value: "AE/AEE Mopidevi", te: "AE/AEE మోపిదేవి", en: "AE/AEE Mopidevi" },
-  { value: "AE/AEE Ghantasala", te: "AE/AEE ఘంటసాల", en: "AE/AEE Ghantasala" },
-  { value: "AE/AEE Nagayalanka", te: "AE/AEE నాగాయలంక", en: "AE/AEE Nagayalanka" },
-  { value: "DEE", te: "DEE", en: "DEE" },
+  { value: "Special AEE", te: "స్పెషల్ AEE", en: "Special AEE" },
+  { value: "AE/AEE Avanigadda", te: "AEE అవనిగడ్డ (అవనిగడ్డ నియోజకవర్గం · DEE అవనిగడ్డ)", en: "AEE Avanigadda (Avanigadda Constituency · under DEE Avanigadda)" },
+  { value: "AE/AEE Nagayalanka", te: "AEE నాగాయలంక (అవనిగడ్డ నియోజకవర్గం · DEE అవనిగడ్డ)", en: "AEE Nagayalanka (Avanigadda Constituency · under DEE Avanigadda)" },
+  { value: "AE/AEE Mopidevi", te: "AEE మోపిదేవి (అవనిగడ్డ నియోజకవర్గం · DEE అవనిగడ్డ)", en: "AEE Mopidevi (Avanigadda Constituency · under DEE Avanigadda)" },
+  { value: "AE/AEE Koduru", te: "AEE కోడూరు (అవనిగడ్డ నియోజకవర్గం · DEE అవనిగడ్డ)", en: "AEE Koduru (Avanigadda Constituency · under DEE Avanigadda)" },
+  { value: "AE/AEE Challapalli", te: "AEE చల్లపల్లి (అవనిగడ్డ నియోజకవర్గం · DEE అవనిగడ్డ)", en: "AEE Challapalli (Avanigadda Constituency · under DEE Avanigadda)" },
+  { value: "AE/AEE Ghantasala", te: "AEE ఘంటసాల (అవనిగడ్డ నియోజకవర్గం · DEE అవనిగడ్డ)", en: "AEE Ghantasala (Avanigadda Constituency · under DEE Avanigadda)" },
+  { value: "AEE Machilipatnam", te: "AEE మచిలీపట్నం (మచిలీపట్నం నియోజకవర్గం · DEE మచిలీపట్నం)", en: "AEE Machilipatnam (Machilipatnam Constituency · under DEE Machilipatnam)" },
+  { value: "AEE Pedana", te: "AEE పెడన (పెడన నియోజకవర్గం · DEE మచిలీపట్నం)", en: "AEE Pedana (Pedana Constituency · under DEE Machilipatnam)" },
+  { value: "AEE Bantumilli", te: "AEE బంటుమిల్లి (పెడన నియోజకవర్గం · DEE మచిలీపట్నం)", en: "AEE Bantumilli (Pedana Constituency · under DEE Machilipatnam)" },
+  { value: "AEE Kruthivennu", te: "AEE కృతివెన్ను (పెడన నియోజకవర్గం · DEE మచిలీపట్నం)", en: "AEE Kruthivennu (Pedana Constituency · under DEE Machilipatnam)" },
+  { value: "AEE Guduru", te: "AEE గూడూరు (పెడన నియోజకవర్గం · DEE మచిలీపట్నం)", en: "AEE Guduru (Pedana Constituency · under DEE Machilipatnam)" },
+  { value: "AEE Gudiwada", te: "AEE గుడివాడ (గుడివాడ నియోజకవర్గం · DEE గుడివాడ)", en: "AEE Gudiwada (Gudiwada Constituency · under DEE Gudiwada)" },
+  { value: "AEE Gudlavalleru", te: "AEE గుడ్లవల్లేరు (గుడివాడ నియోజకవర్గం · DEE గుడివాడ)", en: "AEE Gudlavalleru (Gudiwada Constituency · under DEE Gudiwada)" },
+  { value: "AEE Nandivada", te: "AEE నందివాడ (గుడివాడ నియోజకవర్గం · DEE గుడివాడ)", en: "AEE Nandivada (Gudiwada Constituency · under DEE Gudiwada)" },
+  { value: "AEE Pamarru", te: "AEE పామర్రు (పామర్రు నియోజకవర్గం · DEE గుడివాడ)", en: "AEE Pamarru (Pamarru Constituency · under DEE Gudiwada)" },
+  { value: "AEE Movva", te: "AEE మొవ్వ (పామర్రు నియోజకవర్గం · DEE గుడివాడ)", en: "AEE Movva (Pamarru Constituency · under DEE Gudiwada)" },
+  { value: "AEE Pedaparupudi", te: "AEE పెదపారుపూడి (పామర్రు నియోజకవర్గం · DEE గుడివాడ)", en: "AEE Pedaparupudi (Pamarru Constituency · under DEE Gudiwada)" },
+  { value: "AEE Pamidimukkala", te: "AEE పామిడిముక్కల (పామర్రు నియోజకవర్గం · DEE గుడివాడ)", en: "AEE Pamidimukkala (Pamarru Constituency · under DEE Gudiwada)" },
+  { value: "AEE Thotlavalluru", te: "AEE తోట్లవల్లూరు (పామర్రు నియోజకవర్గం · DEE గుడివాడ)", en: "AEE Thotlavalluru (Pamarru Constituency · under DEE Gudiwada)" },
+  { value: "AEE Gannavaram", te: "AEE గన్నవరం (గన్నవరం నియోజకవర్గం · DEE గన్నవరం)", en: "AEE Gannavaram (Gannavaram Constituency · under DEE Gannavaram)" },
+  { value: "AEE Unguturu", te: "AEE ఉంగుటూరు (గన్నవరం నియోజకవర్గం · DEE గన్నవరం)", en: "AEE Unguturu (Gannavaram Constituency · under DEE Gannavaram)" },
+  { value: "AEE Bapulapadu", te: "AEE బాపులపాడు (గన్నవరం నియోజకవర్గం · DEE గన్నవరం)", en: "AEE Bapulapadu (Gannavaram Constituency · under DEE Gannavaram)" },
+  { value: "AEE Uyyuru", te: "AEE ఉయ్యూరు (పెనమలూరు నియోజకవర్గం · DEE పెనమలూరు)", en: "AEE Uyyuru (Penamaluru Constituency · under DEE Penamaluru)" },
+  { value: "AEE Kankipadu", te: "AEE కంకిపాడు (పెనమలూరు నియోజకవర్గం · DEE పెనమలూరు)", en: "AEE Kankipadu (Penamaluru Constituency · under DEE Penamaluru)" },
+  { value: "AEE Penamaluru", te: "AEE పెనమలూరు (పెనమలూరు నియోజకవర్గం · DEE పెనమలూరు)", en: "AEE Penamaluru (Penamaluru Constituency · under DEE Penamaluru)" },
+  { value: "Special DEE", te: "స్పెషల్ DEE", en: "Special DEE" },
+  { value: "DEE QA&QC", te: "DEE QA&QC", en: "DEE QA&QC" },
   { value: "DEE Avanigadda", te: "DEE అవనిగడ్డ", en: "DEE Avanigadda" },
-  { value: "DAO", te: "DAO", en: "DAO" },
-  { value: "EE", te: "EE", en: "EE" },
+  { value: "DEE Machilipatnam", te: "DEE మచిలీపట్నం", en: "DEE Machilipatnam" },
+  { value: "DEE Gudiwada", te: "DEE గుడివాడ", en: "DEE Gudiwada" },
+  { value: "DEE Gannavaram", te: "DEE గన్నవరం", en: "DEE Gannavaram" },
+  { value: "DEE Penamaluru", te: "DEE పెనమలూరు", en: "DEE Penamaluru" },
+  { value: "DAO", te: "డివిజనల్ అకౌంట్స్ ఆఫీసర్ (మేనేజర్)", en: "Divisional Accounts Officer (Manager)" },
+  { value: "EE", te: "ఎగ్జిక్యూటివ్ ఇంజనీర్", en: "Executive Engineer" },
   { value: "Water Testing Lab", te: "వాటర్ టెస్టింగ్ ల్యాబ్", en: "Water Testing Lab" },
   { value: "DWSM MIS", te: "DWSM MIS", en: "DWSM MIS" },
   { value: "DWSM CO", te: "DWSM CO", en: "DWSM CO" },
@@ -162,6 +186,7 @@ export interface TranslationBundle {
   authTitle: string;
   authSubtitle: string;
   authSectionLabel: string;
+  authSectionAuto: string;
   authPhoneLabel: string;
   authPhonePlaceholder: string;
   authSendOtp: string;
@@ -185,9 +210,28 @@ export interface TranslationBundle {
   authPhoneDisabledHelp: string;
   authPopupClosed: string;
   authBillingHelp: string;
+  authRecaptchaLabel: string;
+  authRecaptchaRequired: string;
+  authRecaptchaExpired: string;
+  authRecaptchaReload: string;
+  authCaptchaFailed: string;
+  authQuotaExceeded: string;
+  authResendOtp: string;
+  authResendIn: (sec: number) => string;
+  authRecaptchaLoading: string;
+  authRecaptchaVerified: string;
+  authRecaptchaModeAuto: string;
+  authRecaptchaModeBox: string;
+  authNetworkError: string;
   authGenericError: string;
   authRegistrationNote: string;
   authNotRegistered: (identifier: string) => string;
+  authGmailOnlyError: (identifier: string) => string;
+  authSectionMismatch: (
+    identifier: string,
+    selectedSection: string,
+    assignedSection: string
+  ) => string;
   signOutBtn: string;
   signedInAs: string;
   supervisorBadge: string;
@@ -195,11 +239,18 @@ export interface TranslationBundle {
   accessPanelSubtitle: string;
   accessTypePhone: string;
   accessTypeEmail: string;
+  accessTypeBoth: string;
   accessEmailLabel: string;
   accessEmailPlaceholder: string;
   accessInvalidEmail: string;
   accessSupervisorToggle: string;
   accessSaveBtn: string;
+  accessToolbarBtn: string;
+  accessRegisteredCount: (count: number) => string;
+  accessCoverageLabel: (covered: number, total: number) => string;
+  accessSearchPlaceholder: string;
+  accessEditBtn: string;
+  accessPhoneHelper: string;
   toastAccessSaved: string;
   toastAccessRevoked: string;
   toastSectionUpdated: string;
@@ -236,7 +287,10 @@ export interface TranslationBundle {
   assistantPrompts: Array<{ label: string; prompt: string }>;
   exportExcelBtn: string;
   exportWordBtn: string;
+  exportPdfBtn: string;
+  exportPptBtn: string;
   printPdfBtn: string;
+  exportingLabel: string;
   printColSNo: string;
   printColRefNo: string;
   printColSection: string;
@@ -255,6 +309,8 @@ export interface TranslationBundle {
   autoXlsTitle: string;
   autoXlsSubtitle: string;
   autoXlsDownloadNow: string;
+  autoPdfDownloadNow: string;
+  autoPptDownloadNow: string;
   autoXlsToggleLabel: string;
   autoXlsTimeLabel: string;
   autoXlsLastRun: string;
@@ -262,6 +318,8 @@ export interface TranslationBundle {
   autoXlsNextScheduled: string;
   autoXlsCompletedToday: string;
   toastAutoXlsDownloaded: string;
+  toastPdfDownloaded: string;
+  toastPptDownloaded: string;
   assistantExportXlsBtn: string;
   assistantExportingXls: string;
   tplSectionTitle: string;
@@ -292,6 +350,8 @@ export interface TranslationBundle {
   tplEditCellsBtn: string;
   tplCreateFromWorkspaceBtn: string;
   tplCreateBlankBtn: string;
+  tplCreatePmajayBtn: string;
+  toastPmajayCreated: string;
   editorSaveBtn: string;
   editorSaveDownloadBtn: string;
   editorAddRowBtn: string;
@@ -311,6 +371,86 @@ export interface TranslationBundle {
   editorRequiredBadge: string;
   editorLockedNotice: string;
   editorMissingRequiredWarn: (count: number) => string;
+  editorExtractSectionsBtn: string;
+  toastPmajayExtracted: (rows: number) => string;
+  assignToolbarBtn: string;
+  assignModalTitle: string;
+  assignModalSubtitle: string;
+  assignUploadFileBtn: string;
+  assignGoogleSheetBtn: string;
+  assignExtracting: string;
+  assignEmptyHint: string;
+  assignNoItemsFound: string;
+  assignAddBlankRow: string;
+  assignSelectAll: string;
+  assignClearAll: string;
+  assignBulkSectionLabel: string;
+  assignApplySectionBtn: string;
+  assignColSection: string;
+  assignColCategory: string;
+  assignColWorkType: string;
+  assignColRefNo: string;
+  assignColDept: string;
+  assignColDetails: string;
+  assignSubmitBtn: (count: number) => string;
+  assignSubmitting: string;
+  toastWorksAssigned: (count: number) => string;
+  lblSectionToAssign: string;
+  toastSectionAssigned: string;
+  previewOfficerBtn: string;
+  previewExitBtn: string;
+  previewTitle: string;
+  previewSelectLabel: string;
+  previewGroupRegistered: string;
+  previewGroupAllSections: string;
+  previewGmailAccount: string;
+  previewGmailUnregistered: string;
+  previewSupervisorCheck: string;
+  previewScopeDivision: string;
+  previewScopeSubDivision: string;
+  previewScopeSingle: string;
+  previewScopeCount: (count: number) => string;
+  previewVisibleCount: (count: number) => string;
+  previewRowBtn: string;
+  previewReadOnlyToast: string;
+  layerTitle: string;
+  layerAllScope: string;
+  layerSubDivisionScope: string;
+  layerShowBtn: string;
+  layerHideBtn: string;
+  layerResetBtn: string;
+  layerActiveLabel: string;
+  layerLevelWing: string;
+  layerLevelGroup: string;
+  layerLevelSection: string;
+  layerDirectSections: string;
+  layerEntriesCount: (count: number) => string;
+  layerPendingCount: (count: number) => string;
+  liveDeckTitle: string;
+  liveDeckSlideCount: (current: number, total: number) => string;
+  liveDeckPrevBtn: string;
+  liveDeckNextBtn: string;
+  liveDeckNotesBtn: string;
+  liveDeckFullscreen: string;
+  liveDeckExitFull: string;
+  aiFinalBarTitle: string;
+  aiFinalBarSubtitle: string;
+  aiPrepareLivePptBtn: string;
+  aiPreparePdfBtn: string;
+  aiPreparePptBtn: string;
+  aiPrepareGoogleSheetBtn: string;
+  aiAnalyzingPreparing: string;
+  makeGoogleSheetBtn: string;
+  creatingGoogleSheet: string;
+  openLinkedSheetBtn: string;
+  copySheetLinkBtn: string;
+  linkedSheetTag: string;
+  toastGoogleSheetLinked: string;
+  assistantLivePptBtn: string;
+  assistantPdfBtn: string;
+  assistantPptBtn: string;
+  assistantGoogleSheetBtn: string;
+  assistantAnalyzeToDeckBtn: string;
 }
 
 export const TRANSLATIONS: Record<Language, TranslationBundle> = {
@@ -631,9 +771,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       }
     },
     authTitle: "ఆఫీస్ వర్క్ ట్రాకర్ లాగిన్",
-    authSubtitle: "మీ సెక్షన్‌కు రిజిస్టర్ అయిన ఫోన్ OTP లేదా Google ఇమెయిల్‌తో సైన్ ఇన్ అవ్వండి.",
-    authSectionLabel: "సెక్షన్ / ఆఫీస్ ఎంచుకోండి",
-    authPhoneLabel: "మొబైల్ నంబర్",
+    authSubtitle: "అధికారులు మరియు సెక్షన్లు తమ సంబంధిత సెక్షన్‌కు రిజిస్టర్ అయిన ఫోన్ OTP లేదా @gmail.com ఖాతాతో మాత్రమే సైన్ ఇన్ అవ్వగలరు.",
+    authSectionLabel: "సంబంధిత సెక్షన్ / ఆఫీసర్ డెస్క్",
+    authSectionAuto: "నా రిజిస్టర్డ్ ఫోన్ / Gmail ద్వారా ఆటో గుర్తింపు",
+    authPhoneLabel: "రిజిస్టర్డ్ మొబైల్ నంబర్",
     authPhonePlaceholder: "9876543210",
     authSendOtp: "OTP పంపండి",
     authSendingOtp: "OTP పంపుతోంది...",
@@ -644,34 +785,64 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
     authVerifyingOtp: "తనిఖీ చేస్తోంది...",
     authMethodLabel: "సైన్ ఇన్ విధానం ఎంచుకోండి",
     authTabPhone: "ఫోన్ OTP",
-    authTabGoogle: "Google సైన్ ఇన్",
-    authGoogleHint: "మీ సెక్షన్‌కు రిజిస్టర్ అయిన Google ఇమెయిల్ లేదా సూపర్‌వైజర్ ఖాతాతో సైన్ ఇన్ అవ్వండి.",
-    authGoogleBtn: "Google తో సైన్ ఇన్ అవ్వండి",
-    authAdminGoogleBtn: "Google తో సైన్ ఇన్ (సెక్షన్ / సూపర్‌వైజర్)",
+    authTabGoogle: "Gmail సైన్ ఇన్",
+    authGoogleHint: "మీ సంబంధిత సెక్షన్‌కు రిజిస్టర్ అయిన @gmail.com ఖాతాతో మాత్రమే సైన్ ఇన్ అవ్వండి.",
+    authGoogleBtn: "Gmail తో సైన్ ఇన్ అవ్వండి",
+    authAdminGoogleBtn: "రిజిస్టర్డ్ Gmail తో సైన్ ఇన్ (అధికారి / సెక్షన్)",
     authInvalidPhone: "దయచేసి సరైన 10-అంకెల ఫోన్ నంబర్ ఇవ్వండి.",
     authInvalidOtp: "దయచేసి 6-అంకెల OTP నమోదు చేయండి.",
     authOtpExpired: "OTP గడువు ముగిసింది. దయచేసి మళ్ళీ పంపండి.",
     authTooManyRequests: "చాలా ప్రయత్నాలు జరిగాయి. కొద్దిసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.",
     authUnauthorizedDomain: "ఈ డొమైన్ Firebase Authentication లో అనుమతించబడలేదు.",
-    authPhoneDisabledHelp: "Firebase Console లో Authentication -> Sign-in method -> Phone ను Enable చేయండి లేదా Google సైన్ ఇన్ ఉపయోగించండి.",
-    authPopupClosed: "Google సైన్ ఇన్ విండో మూసివేయబడింది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
-    authBillingHelp: "ఫోన్ SMS OTP కోసం Firebase Blaze ప్లాన్ లేదా టెస్ట్ ఫోన్ నంబర్లు అవసరం. తక్షణ లాగిన్ కోసం Google సైన్ ఇన్ ఉపయోగించండి.",
+    authPhoneDisabledHelp: "Firebase Console (ప్రాజెక్ట్: festive-subject-b6t0w) లో Authentication -> Sign-in method -> Phone ను Enable చేసి Save నొక్కండి, లేదా Gmail సైన్ ఇన్ ఉపయోగించండి.",
+    authPopupClosed: "Gmail సైన్ ఇన్ విండో మూసివేయబడింది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+    authBillingHelp: "ఫోన్ SMS OTP కోసం Firebase Blaze ప్లాన్ లేదా టెస్ట్ ఫోన్ నంబర్లు అవసరం. తక్షణ లాగిన్ కోసం Gmail సైన్ ఇన్ ఉపయోగించండి.",
+    authRecaptchaLabel: "reCAPTCHA భద్రతా నిర్ధారణ",
+    authRecaptchaRequired: "OTP పంపడానికి ముందు దయచేసి reCAPTCHA చెక్‌బాక్స్‌ను పూర్తి చేయండి.",
+    authRecaptchaExpired: "reCAPTCHA గడువు ముగిసింది. దయచేసి మళ్ళీ నిర్ధారించండి.",
+    authRecaptchaReload: "reCAPTCHA రీలోడ్",
+    authCaptchaFailed: "reCAPTCHA నిర్ధారణ విఫలమైంది. Firebase Console -> Authentication -> Settings -> Authorized domains లో ఈ యాప్ డొమైన్ జోడించబడిందో తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి.",
+    authQuotaExceeded: "SMS OTP కోటా పరిమితి ముగిసింది. కొద్దిసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి లేదా Gmail సైన్ ఇన్ ఉపయోగించండి.",
+    authResendOtp: "OTP మళ్ళీ పంపండి",
+    authResendIn: (sec: number) => `${sec}సె లో మళ్ళీ పంపవచ్చు`,
+    authRecaptchaLoading: "reCAPTCHA లోడ్ అవుతోంది...",
+    authRecaptchaVerified: "reCAPTCHA నిర్ధారించబడింది",
+    authRecaptchaModeAuto: "ఆటో reCAPTCHA",
+    authRecaptchaModeBox: "బాక్స్ చూపించు",
+    authNetworkError: "నెట్‌వర్క్ సమస్య ఉంది. దయచేసి ఇంటర్నెట్ కనెక్షన్ తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి.",
     authGenericError: "లాగిన్ విఫలమైంది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
-    authRegistrationNote: "సెక్షన్ రిజిస్ట్రేషన్ తప్పనిసరి: సైన్ ఇన్ చేయడానికి మీ ఫోన్ నంబర్ లేదా Google ఇమెయిల్ అడ్మిన్ ద్వారా సెక్షన్‌కు రిజిస్టర్ అయి ఉండాలి.",
+    authRegistrationNote: "తప్పనిసరి నిబంధన: అన్ని అధికారులు మరియు సెక్షన్లు అడ్మిన్ ద్వారా తమ సంబంధిత సెక్షన్‌కు రిజిస్టర్ చేయబడిన ఫోన్ నంబర్ లేదా @gmail.com ఖాతాతో మాత్రమే లాగిన్ అవ్వగలరు.",
     authNotRegistered: (identifier: string) =>
-      `${identifier} ఇంకా ఏ సెక్షన్‌కు రిజిస్టర్ కాలేదు. సైన్ ఇన్ చేయడానికి ముందుగా అడ్మిన్ ద్వారా మీ సెక్షన్‌ను రిజిస్టర్ చేయించండి.`,
+      `${identifier} ఏ అధికారి లేదా సెక్షన్‌కు రిజిస్టర్ కాలేదు. సంబంధిత రిజిస్టర్డ్ ఫోన్ నంబర్ లేదా @gmail.com తో మాత్రమే లాగిన్ అనుమతించబడుతుంది.`,
+    authGmailOnlyError: (identifier: string) =>
+      `${identifier} చెల్లుబాటు అయ్యే @gmail.com ఖాతా కాదు. అధికారులు మరియు సెక్షన్లు రిజిస్టర్డ్ ఫోన్ నంబర్ లేదా @gmail.com తో మాత్రమే లాగిన్ అవ్వగలరు.`,
+    authSectionMismatch: (
+      identifier: string,
+      selectedSection: string,
+      assignedSection: string
+    ) =>
+      `${identifier} "${assignedSection}" సెక్షన్‌కు మాత్రమే రిజిస్టర్ చేయబడింది ("${selectedSection}" కు కాదు). దయచేసి మీ సంబంధిత సెక్షన్‌ను ఎంచుకోండి.`,
     signOutBtn: "లాగ్ అవుట్",
     signedInAs: "లాగిన్:",
     supervisorBadge: "సూపర్‌వైజర్ యాక్సెస్",
-    accessPanelTitle: "సెక్షన్ రిజిస్ట్రేషన్",
-    accessPanelSubtitle: "సెక్షన్లు / ఆఫీసులు సైన్ ఇన్ చేయడానికి ఫోన్ నంబర్లు లేదా Google ఇమెయిల్‌లను రిజిస్టర్ చేయండి.",
+    accessPanelTitle: "సెక్షన్ & అధికారి రిజిస్ట్రేషన్ (ఫోన్ నంబర్లు & Gmail)",
+    accessPanelSubtitle: "ప్రతి అధికారి మరియు సెక్షన్‌కు వారి సంబంధిత ఫోన్ నంబర్ (+91...) లేదా @gmail.com చిరునామాను రిజిస్టర్ చేయండి. రిజిస్టర్ అయిన వారు మాత్రమే లాగిన్ అవ్వగలరు.",
     accessTypePhone: "ఫోన్ నంబర్",
-    accessTypeEmail: "Google ఇమెయిల్",
-    accessEmailLabel: "Google ఇమెయిల్ చిరునామా",
+    accessTypeEmail: "Gmail (@gmail.com)",
+    accessTypeBoth: "ఫోన్ + Gmail రెండూ",
+    accessEmailLabel: "అధికారిక / సంబంధిత Gmail చిరునామా",
     accessEmailPlaceholder: "officer@gmail.com",
-    accessInvalidEmail: "దయచేసి సరైన ఇమెయిల్ చిరునామాను నమోదు చేయండి.",
-    accessSupervisorToggle: "సూపర్‌వైజర్ యాక్సెస్ (DEE / DAO / EE / D RWS&S E)",
+    accessInvalidEmail: "దయచేసి చెల్లుబాటు అయ్యే @gmail.com చిరునామాను మాత్రమే నమోదు చేయండి (ఉదా: officer@gmail.com).",
+    accessSupervisorToggle:
+      "సూపర్‌వైజర్ యాక్సెస్ (DEE / డివిజనల్ అకౌంట్స్ ఆఫీసర్ (మేనేజర్) / ఎగ్జిక్యూటివ్ ఇంజనీర్ / D RWS&S E)",
     accessSaveBtn: "సెక్షన్ రిజిస్టర్ చేయి",
+    accessToolbarBtn: "స్టాఫ్ రిజిస్ట్రేషన్",
+    accessRegisteredCount: (count: number) => `${count} ఎంట్రీలు రిజిస్టర్`,
+    accessCoverageLabel: (covered: number, total: number) =>
+      `${covered} / ${total} సెక్షన్లు కవర్ అయ్యాయి`,
+    accessSearchPlaceholder: "నంబర్, Gmail లేదా సెక్షన్ వెతకండి...",
+    accessEditBtn: "మార్చు",
+    accessPhoneHelper: "10-అంకెల నంబర్ (ఉదా. 9876543210) లేదా +919876543210 నమోదు చేయండి",
     toastAccessSaved: "సెక్షన్ రిజిస్ట్రేషన్ సేవ్ అయింది.",
     toastAccessRevoked: "సెక్షన్ రిజిస్ట్రేషన్ తొలగించబడింది.",
     toastSectionUpdated: "మీ సెక్షన్ అప్‌డేట్ చేయబడింది.",
@@ -725,7 +896,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
     ],
     exportExcelBtn: "Excel (.xlsx)",
     exportWordBtn: "Word (.doc)",
-    printPdfBtn: "ప్రింట్ / PDF",
+    exportPdfBtn: "PDF (.pdf)",
+    exportPptBtn: "PPT (.pptx)",
+    printPdfBtn: "ప్రింట్",
+    exportingLabel: "తయారవుతోంది...",
     printColSNo: "క్ర.సం.",
     printColRefNo: "రిఫరెన్స్ నం.",
     printColSection: "సెక్షన్",
@@ -737,10 +911,12 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
     printGeneratedOn: "తేదీ",
     printSummaryLine: (total, pending, inProgress, completed) =>
       `మొత్తం: ${total} · పెండింగ్: ${pending} · పనిలో ఉంది: ${inProgress} · పూర్తయింది: ${completed}`,
-    autoXlsTitle: "ఆటోమేటెడ్ XLS ఫైళ్లు",
+    autoXlsTitle: "ఆటోమేటెడ్ XLS, PDF & PPT రిపోర్ట్‌లు",
     autoXlsSubtitle:
-      "అన్ని 11 విభాగాల లైవ్ ఫార్ములాలు (=SUM, =COUNTIF, పూర్తి %) తో కూడిన బహుళ-షీట్ Excel (.xlsx) రిజిస్టర్‌ను డౌన్‌లోడ్ చేయండి లేదా మీ స్వంత XLS ఫార్మాట్ టెంప్లేట్‌లను సేవ్ చేయండి.",
-    autoXlsDownloadNow: "పూర్తి XLS డౌన్‌లోడ్",
+      "అన్ని 11 విభాగాల లైవ్ ఫార్ములాలు (=SUM, =COUNTIF, పూర్తి %) తో కూడిన బహుళ-షీట్ Excel (.xlsx), PDF (.pdf) లేదా PPT (.pptx) ప్రజెంటేషన్ డౌన్‌లోడ్ చేయండి.",
+    autoXlsDownloadNow: "పూర్తి XLS",
+    autoPdfDownloadNow: "పూర్తి PDF",
+    autoPptDownloadNow: "పూర్తి PPT",
     autoXlsToggleLabel: "రోజువారీ ఆటో XLS షెడ్యూల్",
     autoXlsTimeLabel: "రోజువారీ సమయం",
     autoXlsLastRun: "చివరి ఫైల్",
@@ -748,6 +924,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
     autoXlsNextScheduled: "తదుపరి షెడ్యూల్",
     autoXlsCompletedToday: "ఈ రోజు ఆటో XLS పూర్తయింది",
     toastAutoXlsDownloaded: "రోజువారీ ఆటోమేటెడ్ XLS ఫైల్ డౌన్‌లోడ్ అయింది.",
+    toastPdfDownloaded: "PDF రిపోర్ట్ డౌన్‌లోడ్ అయింది.",
+    toastPptDownloaded: "PPT ప్రజెంటేషన్ డౌన్‌లోడ్ అయింది.",
     assistantExportXlsBtn: "XLS గా మార్చు",
     assistantExportingXls: "XLS తయారు చేస్తోంది...",
     tplSectionTitle: "సేవ్ చేసిన XLS ఫార్మాట్లు / టెంప్లేట్లు",
@@ -782,6 +960,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
     tplEditCellsBtn: "సెల్స్ ఎడిట్ చేయి",
     tplCreateFromWorkspaceBtn: "వర్క్‌స్పేస్ ఫార్మాట్ తయారు",
     tplCreateBlankBtn: "కొత్త ఆటో షీట్",
+    tplCreatePmajayBtn: "EE / కలెక్టర్ రివ్యూ (PMAJAY)",
+    toastPmajayCreated: "PMAJAY కలెక్టర్ రివ్యూ XLS ఫార్మాట్ తయారైంది.",
     editorSaveBtn: "ఫార్మాట్ సేవ్ చేయి",
     editorSaveDownloadBtn: "సేవ్ & .xlsx డౌన్‌లోడ్",
     editorAddRowBtn: "+ వరుస",
@@ -802,6 +982,87 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
     editorLockedNotice: "ఫార్ములా లేదా లాక్ చేసిన సెల్‌ను మార్చలేరు.",
     editorMissingRequiredWarn: (count: number) =>
       `${count} తప్పనిసరి సెల్స్ ఖాళీగా ఉన్నాయి`,
+    editorExtractSectionsBtn: "సెక్షన్లు & మండలాల నుండి నింపు",
+    toastPmajayExtracted: (rows: number) =>
+      `అన్ని సెక్షన్లు & మండలాల నుండి ${rows} వరుసల సమాచారం సెల్స్‌లో నింపబడింది.`,
+    assignToolbarBtn: "పనుల కేటాయింపు",
+    assignModalTitle: "PDF / XLS / Google Sheets నుండి పనుల కేటాయింపు",
+    assignModalSubtitle: "ఫైల్ అప్‌లోడ్ చేసి పనులను వెలికి తీసి, సంబంధిత సెక్షన్‌కు కేటాయించే ముందు పరిశీలించి మార్పులు చేయండి.",
+    assignUploadFileBtn: "PDF / XLS / CSV అప్‌లోడ్",
+    assignGoogleSheetBtn: "Google Sheets దిగుమతి",
+    assignExtracting: "పనుల వివరాలు వెలికి తీస్తోంది...",
+    assignEmptyHint: "పనులను వెలికి తీయడానికి PDF, Excel (.xlsx/.xls/.csv) ఫైల్ అప్‌లోడ్ చేయండి లేదా Google Sheet లింక్ ఇవ్వండి.",
+    assignNoItemsFound: "ఈ ఫైల్‌లో కేటాయించాల్సిన పనులు గుర్తించబడలేదు. దయచేసి మరో ఫైల్ ప్రయత్నించండి లేదా మాన్యువల్‌గా వరుస జతచేయండి.",
+    assignAddBlankRow: "+ కొత్త పని వరుస",
+    assignSelectAll: "అన్నీ ఎంచుకో",
+    assignClearAll: "ఎంపిక తీసివేయి",
+    assignBulkSectionLabel: "ఎంచుకున్న వాటన్నింటికీ సెక్షన్:",
+    assignApplySectionBtn: "వర్తింపజేయి",
+    assignColSection: "కేటాయించాల్సిన సెక్షన్",
+    assignColCategory: "వర్గం",
+    assignColWorkType: "పని రకం",
+    assignColRefNo: "రిఫరెన్స్ / ఫైల్ నం.",
+    assignColDept: "మండలం / విభాగం / డెస్క్",
+    assignColDetails: "పని వివరాలు",
+    assignSubmitBtn: (count: number) => `ఎంచుకున్న ${count} పనులను కేటాయించు`,
+    assignSubmitting: "కేటాయిస్తోంది...",
+    toastWorksAssigned: (count: number) => `${count} పనులు సంబంధిత సెక్షన్లకు కేటాయించబడ్డాయి.`,
+    lblSectionToAssign: "కేటాయించాల్సిన సెక్షన్",
+    toastSectionAssigned: "పని సంబంధిత సెక్షన్‌కు కేటాయించబడింది.",
+    previewOfficerBtn: "అధికారి Gmail వ్యూ ప్రివ్యూ",
+    previewExitBtn: "ప్రివ్యూ ముగించు",
+    previewTitle: "అధికారి Gmail లాగిన్ వ్యూ ప్రివ్యూ (రీడ్-ఓన్లీ)",
+    previewSelectLabel: "ప్రివ్యూ చేయాల్సిన అధికారి / సెక్షన్",
+    previewGroupRegistered: "రిజిస్టర్ చేసిన Gmail అధికారులు",
+    previewGroupAllSections: "అన్ని అధికారులు & సెక్షన్లు",
+    previewGmailAccount: "Gmail లాగిన్ ఖాతా",
+    previewGmailUnregistered: "ఇంకా @gmail.com రిజిస్టర్ కాలేదు (అసలు లాగిన్ కోసం స్టాఫ్ రిజిస్ట్రేషన్‌లో జతచేయండి)",
+    previewSupervisorCheck: "సూపర్‌వైజర్ యాక్సెస్ ప్రివ్యూ",
+    previewScopeDivision: "డివిజన్ స్థాయి యాక్సెస్",
+    previewScopeSubDivision: "సబ్-డివిజన్ యాక్సెస్",
+    previewScopeSingle: "సంబంధిత సెక్షన్ మాత్రమే",
+    previewScopeCount: (count: number) => `${count} సెక్షన్లు`,
+    previewVisibleCount: (count: number) => `${count} రికార్డులు కనిపిస్తున్నాయి`,
+    previewRowBtn: "ప్రివ్యూ",
+    previewReadOnlyToast: "ప్రివ్యూ మోడ్ రీడ్-ఓన్లీ. మార్పులు సేవ్ చేయడానికి ప్రివ్యూ ముగించండి.",
+    layerTitle: "స్థాయిల వారీగా పరిశీలన (డివిజన్ → DEE → నియోజకవర్గం → సెక్షన్)",
+    layerAllScope: "మొత్తం డివిజన్",
+    layerSubDivisionScope: "నా సబ్-డివిజన్",
+    layerShowBtn: "స్థాయిల వారీగా చూపించు",
+    layerHideBtn: "కుదించు",
+    layerResetBtn: "అన్నీ చూపించు",
+    layerActiveLabel: "ప్రస్తుత స్థాయి",
+    layerLevelWing: "స్థాయి 1 · విభాగం / సబ్-డివిజన్",
+    layerLevelGroup: "స్థాయి 2 · నియోజకవర్గం / గ్రూప్",
+    layerLevelSection: "స్థాయి 3 · అధికారి / సెక్షన్",
+    layerDirectSections: "నేరుగా సెక్షన్లు",
+    layerEntriesCount: (count: number) => `${count} ఎంట్రీలు`,
+    layerPendingCount: (count: number) => `${count} పెండింగ్`,
+    liveDeckTitle: "AI లైవ్ ప్రజెంటేషన్ (PPT)",
+    liveDeckSlideCount: (current: number, total: number) => `స్లైడ్ ${current} / ${total}`,
+    liveDeckPrevBtn: "మునుపటి",
+    liveDeckNextBtn: "తదుపరి",
+    liveDeckNotesBtn: "స్పీకర్ నోట్స్",
+    liveDeckFullscreen: "పూర్తి స్క్రీన్ (F)",
+    liveDeckExitFull: "పూర్తి స్క్రీన్ నుండి నిష్క్రమించు",
+    aiFinalBarTitle: "AI తుది నివేదిక & లైవ్ ప్రజెంటేషన్",
+    aiFinalBarSubtitle: "AI విశ్లేషణ తర్వాత ఇచ్చిన రిపోర్ట్‌లు/ఫారాల నుండి Live PPT, PDF, PPT లేదా లింక్ చేసిన Google Sheet తయారు చేయండి.",
+    aiPrepareLivePptBtn: "AI లైవ్ PPT ప్రజెంటేషన్",
+    aiPreparePdfBtn: "AI తుది PDF",
+    aiPreparePptBtn: "AI తుది PPT",
+    aiPrepareGoogleSheetBtn: "Google Sheet & లింక్",
+    aiAnalyzingPreparing: "AI విశ్లేషిస్తోంది...",
+    makeGoogleSheetBtn: "Google Sheet & లింక్ తయారు",
+    creatingGoogleSheet: "Google Sheet తయారవుతోంది...",
+    openLinkedSheetBtn: "Google Sheet తెరువు",
+    copySheetLinkBtn: "లింక్ కాపీ చేయి",
+    linkedSheetTag: "లింక్ చేసిన Google Sheet",
+    toastGoogleSheetLinked: "తుది రిపోర్ట్ Google Sheet తయారై లింక్ చేయబడింది.",
+    assistantLivePptBtn: "లైవ్ PPT",
+    assistantPdfBtn: "PDF (.pdf)",
+    assistantPptBtn: "PPT (.pptx)",
+    assistantGoogleSheetBtn: "Google Sheet లింక్",
+    assistantAnalyzeToDeckBtn: "AI లైవ్ ప్రజెంటేషన్ & రిపోర్ట్‌లు",
     deptBanner: "RWS&S విభాగం, మచిలీపట్నం, కృష్ణా జిల్లా, ఆంధ్రప్రదేశ్",
   },
   en: {
@@ -1121,9 +1382,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       }
     },
     authTitle: "Office Work Tracker Sign In",
-    authSubtitle: "Sign in using a Phone Number or Google Email registered to your office section.",
-    authSectionLabel: "Select Section / Office",
-    authPhoneLabel: "Phone Number",
+    authSubtitle: "Officers and sections can only sign in with their concerned registered Phone Number or @gmail.com account.",
+    authSectionLabel: "Concerned Section / Officer Desk",
+    authSectionAuto: "Auto-detect from my registered Phone / Gmail",
+    authPhoneLabel: "Registered Phone Number",
     authPhonePlaceholder: "9876543210",
     authSendOtp: "Send OTP",
     authSendingOtp: "Sending OTP...",
@@ -1134,34 +1396,64 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
     authVerifyingOtp: "Verifying...",
     authMethodLabel: "Choose Sign-In Option",
     authTabPhone: "Phone OTP",
-    authTabGoogle: "Google Sign-In",
-    authGoogleHint: "Sign in with a Google email registered to your section, or your Supervisor / Admin account.",
-    authGoogleBtn: "Sign in with Google",
-    authAdminGoogleBtn: "Sign in with Google (Section / Supervisor)",
+    authTabGoogle: "Gmail Sign-In",
+    authGoogleHint: "Sign in using only the @gmail.com account registered to your concerned section or officer desk.",
+    authGoogleBtn: "Sign in with Gmail",
+    authAdminGoogleBtn: "Sign in with Registered Gmail (Officer / Section)",
     authInvalidPhone: "Please enter a valid phone number (e.g. 9876543210).",
     authInvalidOtp: "Please enter a valid 6-digit OTP.",
     authOtpExpired: "OTP expired. Please request a new code.",
     authTooManyRequests: "Too many attempts. Please wait a moment and try again.",
     authUnauthorizedDomain: "This domain is not authorized in Firebase Authentication.",
-    authPhoneDisabledHelp: "Enable Phone sign-in in Firebase Console (Authentication -> Sign-in method -> Phone), or use Google Sign-In.",
+    authPhoneDisabledHelp: "Enable Phone sign-in and click Save in Firebase Console (project: festive-subject-b6t0w) under Authentication -> Sign-in method -> Phone, or use Gmail Sign-In.",
     authPopupClosed: "Sign-in popup was closed. Please try again.",
-    authBillingHelp: "Phone SMS OTP requires Firebase Blaze billing or test phone numbers. Use Google Sign-In for immediate login.",
+    authBillingHelp: "Phone SMS OTP requires Firebase Blaze billing or test phone numbers. Use Gmail Sign-In for immediate login.",
+    authRecaptchaLabel: "reCAPTCHA Verification",
+    authRecaptchaRequired: "Please complete the reCAPTCHA verification before sending OTP.",
+    authRecaptchaExpired: "reCAPTCHA expired. Please verify again.",
+    authRecaptchaReload: "Reload reCAPTCHA",
+    authCaptchaFailed: "reCAPTCHA verification failed. Ensure this app domain is listed under Firebase Console -> Authentication -> Settings -> Authorized domains and try again.",
+    authQuotaExceeded: "SMS quota exceeded. Please try again later or use Gmail Sign-In.",
+    authResendOtp: "Resend OTP",
+    authResendIn: (sec: number) => `Resend in ${sec}s`,
+    authRecaptchaLoading: "Loading reCAPTCHA...",
+    authRecaptchaVerified: "reCAPTCHA verified",
+    authRecaptchaModeAuto: "Auto reCAPTCHA",
+    authRecaptchaModeBox: "Show Checkbox",
+    authNetworkError: "Network error. Please check your internet connection and try again.",
     authGenericError: "Sign-in failed. Please try again.",
-    authRegistrationNote: "Section registration required: your phone number or Google email must be registered to a section by the Admin to sign in.",
+    authRegistrationNote: "Restricted Access: All officers and sections can only sign in with a registered phone number or @gmail.com address assigned to their concerned section by the Admin.",
     authNotRegistered: (identifier: string) =>
-      `${identifier} is not registered to any office section yet. Please ask your Admin to register your section before signing in.`,
+      `${identifier} is not registered to any officer or section. Only concerned registered phone numbers or @gmail.com accounts are allowed to sign in.`,
+    authGmailOnlyError: (identifier: string) =>
+      `${identifier} is not a @gmail.com address. Officers and sections can only sign in with a registered phone number or @gmail.com account.`,
+    authSectionMismatch: (
+      identifier: string,
+      selectedSection: string,
+      assignedSection: string
+    ) =>
+      `${identifier} is registered for "${assignedSection}", not "${selectedSection}". Please select your concerned section or choose Auto-detect.`,
     signOutBtn: "Sign Out",
     signedInAs: "Signed in:",
     supervisorBadge: "Supervisor Access",
-    accessPanelTitle: "Section Registration",
-    accessPanelSubtitle: "Register phone numbers or Google emails so sections and offices can sign in.",
+    accessPanelTitle: "Section & Officer Registration (Phone & Gmail)",
+    accessPanelSubtitle: "Register each concerned officer or section's phone number (+91...) and/or @gmail.com address. Unregistered accounts cannot sign in.",
     accessTypePhone: "Phone Number",
-    accessTypeEmail: "Google Email",
-    accessEmailLabel: "Google Email Address",
+    accessTypeEmail: "Gmail (@gmail.com)",
+    accessTypeBoth: "Phone + Gmail",
+    accessEmailLabel: "Concerned Gmail Address",
     accessEmailPlaceholder: "officer@gmail.com",
-    accessInvalidEmail: "Please enter a valid email address.",
-    accessSupervisorToggle: "Supervisor Access (DEE / DAO / EE / D RWS&S E)",
+    accessInvalidEmail: "Please enter a valid @gmail.com address (e.g. officer@gmail.com).",
+    accessSupervisorToggle:
+      "Supervisor Access (DEE / Divisional Accounts Officer (Manager) / Executive Engineer / D RWS&S E)",
     accessSaveBtn: "Register Section",
+    accessToolbarBtn: "Staff Access",
+    accessRegisteredCount: (count: number) => `${count} registered`,
+    accessCoverageLabel: (covered: number, total: number) =>
+      `${covered} / ${total} sections covered`,
+    accessSearchPlaceholder: "Search phone, Gmail, or section...",
+    accessEditBtn: "Edit",
+    accessPhoneHelper: "Enter 10 digits (e.g. 9876543210) or full +919876543210",
     toastAccessSaved: "Section registration saved.",
     toastAccessRevoked: "Section registration removed.",
     toastSectionUpdated: "Section updated.",
@@ -1215,7 +1507,10 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
     ],
     exportExcelBtn: "Excel (.xlsx)",
     exportWordBtn: "Word (.doc)",
-    printPdfBtn: "Print / PDF",
+    exportPdfBtn: "PDF (.pdf)",
+    exportPptBtn: "PPT (.pptx)",
+    printPdfBtn: "Print",
+    exportingLabel: "Exporting...",
     printColSNo: "S.No",
     printColRefNo: "Ref / File No.",
     printColSection: "Section",
@@ -1227,10 +1522,12 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
     printGeneratedOn: "Generated",
     printSummaryLine: (total, pending, inProgress, completed) =>
       `Total: ${total} · Pending: ${pending} · In Progress: ${inProgress} · Completed: ${completed}`,
-    autoXlsTitle: "Automated XLS Registers",
+    autoXlsTitle: "Automated XLS, PDF & PPT Exports",
     autoXlsSubtitle:
-      "Download a multi-sheet Excel (.xlsx) register with live formulas (=SUM, =COUNTIF, Completion %) across all 11 categories, or save your own reusable XLS formats.",
-    autoXlsDownloadNow: "Full XLS Now",
+      "Download a multi-sheet Excel (.xlsx) register with live formulas, a multi-page PDF (.pdf) report, or a PowerPoint (.pptx) presentation across all 11 categories.",
+    autoXlsDownloadNow: "Full XLS",
+    autoPdfDownloadNow: "Full PDF",
+    autoPptDownloadNow: "Full PPT",
     autoXlsToggleLabel: "Daily Auto-XLS Schedule",
     autoXlsTimeLabel: "Daily Time",
     autoXlsLastRun: "Last file",
@@ -1238,6 +1535,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
     autoXlsNextScheduled: "Next run",
     autoXlsCompletedToday: "Today's auto XLS completed",
     toastAutoXlsDownloaded: "Automated daily XLS file downloaded.",
+    toastPdfDownloaded: "PDF report downloaded.",
+    toastPptDownloaded: "PPT presentation downloaded.",
     assistantExportXlsBtn: "Export XLS",
     assistantExportingXls: "Building XLS...",
     tplSectionTitle: "Saved XLS Formats / Templates",
@@ -1272,6 +1571,8 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
     tplEditCellsBtn: "Edit Cells",
     tplCreateFromWorkspaceBtn: "Create Editable Register",
     tplCreateBlankBtn: "New Blank Sheet",
+    tplCreatePmajayBtn: "Collector Review (PMAJAY)",
+    toastPmajayCreated: "PMAJAY Collector Review XLS format created.",
     editorSaveBtn: "Save Format",
     editorSaveDownloadBtn: "Save & Download .xlsx",
     editorAddRowBtn: "+ Row",
@@ -1292,6 +1593,87 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
     editorLockedNotice: "Formula and locked cells cannot be edited.",
     editorMissingRequiredWarn: (count: number) =>
       `${count} required cell(s) empty`,
+    editorExtractSectionsBtn: "Extract Sections & Mandals",
+    toastPmajayExtracted: (rows: number) =>
+      `Extracted ${rows} section/mandal row(s) into the Collector Review cells.`,
+    assignToolbarBtn: "Assign Works",
+    assignModalTitle: "Assign Works from PDF / XLS / Google Sheets",
+    assignModalSubtitle: "Upload a document or spreadsheet to extract works, review or adjust the concerned section, and assign them.",
+    assignUploadFileBtn: "Upload PDF / XLS / CSV",
+    assignGoogleSheetBtn: "Import Google Sheet",
+    assignExtracting: "Extracting works for review...",
+    assignEmptyHint: "Upload a PDF, Excel (.xlsx/.xls/.csv) file or import a Google Sheet to extract works for section assignment.",
+    assignNoItemsFound: "No actionable works were found in that file. Try another document or add a blank row manually.",
+    assignAddBlankRow: "+ Add Blank Row",
+    assignSelectAll: "Select All",
+    assignClearAll: "Clear Selection",
+    assignBulkSectionLabel: "Set section for selected:",
+    assignApplySectionBtn: "Apply",
+    assignColSection: "Section to be Assigned",
+    assignColCategory: "Category",
+    assignColWorkType: "Work Type",
+    assignColRefNo: "Ref / File No.",
+    assignColDept: "Mandal / Dept / Desk",
+    assignColDetails: "Work Details",
+    assignSubmitBtn: (count: number) => `Assign ${count} Work(s) to Sections`,
+    assignSubmitting: "Assigning...",
+    toastWorksAssigned: (count: number) => `Assigned ${count} work(s) to concerned sections.`,
+    lblSectionToAssign: "Section to be Assigned",
+    toastSectionAssigned: "Work assigned to selected section.",
+    previewOfficerBtn: "Preview Officer View",
+    previewExitBtn: "Exit Preview",
+    previewTitle: "Officer Gmail Login View Preview (Read-Only)",
+    previewSelectLabel: "Officer / Section to Preview",
+    previewGroupRegistered: "Registered Gmail Officers",
+    previewGroupAllSections: "All Officers & Sections",
+    previewGmailAccount: "Gmail Sign-In Account",
+    previewGmailUnregistered: "No @gmail.com registered yet (register in Staff Access to allow sign-in)",
+    previewSupervisorCheck: "Simulate Supervisor Access",
+    previewScopeDivision: "Division-Wide Access",
+    previewScopeSubDivision: "Sub-Division Access",
+    previewScopeSingle: "Single Section Only",
+    previewScopeCount: (count: number) => `${count} sections`,
+    previewVisibleCount: (count: number) => `${count} records visible`,
+    previewRowBtn: "Preview",
+    previewReadOnlyToast: "Preview mode is read-only. Exit preview to save changes.",
+    layerTitle: "Layerwise View (Division → DEE → Constituency → Section)",
+    layerAllScope: "All Scope",
+    layerSubDivisionScope: "My Sub-Division",
+    layerShowBtn: "Expand Layers",
+    layerHideBtn: "Collapse",
+    layerResetBtn: "Reset Filter",
+    layerActiveLabel: "Active Layer",
+    layerLevelWing: "Layer 1 · Wing / Sub-Division",
+    layerLevelGroup: "Layer 2 · Constituency / Group",
+    layerLevelSection: "Layer 3 · Officer / Section",
+    layerDirectSections: "Sections",
+    layerEntriesCount: (count: number) => `${count} items`,
+    layerPendingCount: (count: number) => `${count} pending`,
+    liveDeckTitle: "AI Live Presentation (PPT)",
+    liveDeckSlideCount: (current: number, total: number) => `Slide ${current} / ${total}`,
+    liveDeckPrevBtn: "Previous",
+    liveDeckNextBtn: "Next",
+    liveDeckNotesBtn: "Speaker Notes",
+    liveDeckFullscreen: "Fullscreen (F)",
+    liveDeckExitFull: "Exit Fullscreen",
+    aiFinalBarTitle: "AI Final Report & Live Presentation",
+    aiFinalBarSubtitle: "Analyze reports or forms with AI to generate Live PPT slides, final PDF/PPT files, or a linked Google Sheet.",
+    aiPrepareLivePptBtn: "AI Live PPT Presentation",
+    aiPreparePdfBtn: "AI Final PDF",
+    aiPreparePptBtn: "AI Final PPT",
+    aiPrepareGoogleSheetBtn: "Google Sheet & Link",
+    aiAnalyzingPreparing: "AI Analyzing...",
+    makeGoogleSheetBtn: "Make Google Sheet & Link",
+    creatingGoogleSheet: "Creating Google Sheet...",
+    openLinkedSheetBtn: "Open Google Sheet",
+    copySheetLinkBtn: "Copy Link",
+    linkedSheetTag: "Linked Google Sheet",
+    toastGoogleSheetLinked: "Final report Google Sheet created and linked.",
+    assistantLivePptBtn: "Live PPT",
+    assistantPdfBtn: "PDF (.pdf)",
+    assistantPptBtn: "PPT (.pptx)",
+    assistantGoogleSheetBtn: "Link Google Sheet",
+    assistantAnalyzeToDeckBtn: "AI Live Presentation & Final Report",
     deptBanner: "RWS&S Dept, Machilipatnam, Krishna District, AP",
   },
 };

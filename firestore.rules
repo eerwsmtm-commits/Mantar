@@ -10,7 +10,11 @@ service cloud.firestore {
     function isVerifiedUser() {
       return request.auth != null && (
         request.auth.token.phone_number != null ||
-        request.auth.token.email_verified == true
+        (
+          request.auth.token.email_verified == true &&
+          request.auth.token.email != null &&
+          request.auth.token.email.lower().matches('^[a-z0-9._%+\\-]+@gmail\\.com$')
+        )
       );
     }
 
@@ -19,7 +23,12 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
         (request.auth.token.email == 'eerwsmtm@gmail.com' && request.auth.token.email_verified == true) ||
         (request.auth.token.phone_number != null && exists(/databases/$(database)/documents/section_access/$(request.auth.token.phone_number))) ||
-        (request.auth.token.email_verified == true && request.auth.token.email != null && exists(/databases/$(database)/documents/section_access/$(request.auth.token.email.lower())))
+        (
+          request.auth.token.email_verified == true &&
+          request.auth.token.email != null &&
+          request.auth.token.email.lower().matches('^[a-z0-9._%+\\-]+@gmail\\.com$') &&
+          exists(/databases/$(database)/documents/section_access/$(request.auth.token.email.lower()))
+        )
       );
     }
 
@@ -30,10 +39,31 @@ service cloud.firestore {
           data.keys().hasOnly(['uid', 'section', 'role', 'createdAt', 'updatedAt']) &&
           data.uid is string && data.uid == request.auth.uid && data.uid.size() <= 128 &&
           data.section is string &&
-          data.section.matches('^((DB|AB) Section Table [1-9]|AE/AEE( (Avanigadda|Challapalli|Koduru|Mopidevi|Ghantasala|Nagayalanka))?|DEE( Avanigadda)?|DAO|EE|Water Testing Lab|DWSM (MIS|CO|FA [1-3])|D RWS&S E (T[1-3]|A[1-2]))$') &&
+          data.section.matches('^((DB|AB) Section Table [1-9]|AE/AEE( (Avanigadda|Challapalli|Koduru|Mopidevi|Ghantasala|Nagayalanka))?|Special AEE|AEE (Machilipatnam|Pedana|Bantumilli|Kruthivennu|Guduru|Gudiwada|Gudlavalleru|Nandivada|Pamarru|Movva|Pedaparupudi|Pamidimukkala|Thotlavalluru|Gannavaram|Unguturu|Bapulapadu|Uyyuru|Kankipadu|Penamaluru)|Special DEE|DEE( (Avanigadda|Machilipatnam|Gudiwada|Gannavaram|Penamaluru|QA&QC))?|DAO|EE|Water Testing Lab|DWSM (MIS|CO|FA [1-3])|D RWS&S E (T[1-3]|A[1-2]))$') &&
           data.role == 'member' &&
           data.createdAt is timestamp &&
           data.updatedAt is timestamp;
+      }
+
+      function isAdminUser() {
+        return request.auth != null && (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+          (request.auth.token.email == 'eerwsmtm@gmail.com' && request.auth.token.email_verified == true)
+        );
+      }
+
+      function matchesRegisteredSection(sec) {
+        return (
+          request.auth.token.phone_number != null &&
+          exists(/databases/$(database)/documents/section_access/$(request.auth.token.phone_number)) &&
+          get(/databases/$(database)/documents/section_access/$(request.auth.token.phone_number)).data.section == sec
+        ) || (
+          request.auth.token.email_verified == true &&
+          request.auth.token.email != null &&
+          request.auth.token.email.lower().matches('^[a-z0-9._%+\\-]+@gmail\\.com$') &&
+          exists(/databases/$(database)/documents/section_access/$(request.auth.token.email.lower())) &&
+          get(/databases/$(database)/documents/section_access/$(request.auth.token.email.lower())).data.section == sec
+        );
       }
 
       allow get: if isRegisteredUser() && userId.size() <= 128 && request.auth.uid == userId;
@@ -43,6 +73,7 @@ service cloud.firestore {
         userId.size() <= 128 &&
         request.auth.uid == userId &&
         isValidUserProfile(request.resource.data) &&
+        (isAdminUser() || matchesRegisteredSection(request.resource.data.section)) &&
         request.resource.data.createdAt == request.time &&
         request.resource.data.updatedAt == request.time;
 
@@ -50,6 +81,7 @@ service cloud.firestore {
         userId.size() <= 128 &&
         request.auth.uid == userId &&
         isValidUserProfile(request.resource.data) &&
+        (isAdminUser() || matchesRegisteredSection(request.resource.data.section)) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['section', 'updatedAt']) &&
         request.resource.data.updatedAt == request.time;
 
@@ -61,7 +93,7 @@ service cloud.firestore {
             data.keys().hasOnly(['uid', 'phoneNumber', 'email', 'updatedAt']) &&
             data.uid is string && data.uid == userId && data.uid.size() <= 128 &&
             (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.matches('^\\+[0-9]{7,15}$'))) &&
-            (!('email' in data) || (data.email is string && data.email.size() <= 254)) &&
+            (!('email' in data) || (data.email is string && data.email.size() <= 254 && data.email.lower().matches('^[a-z0-9._%+\\-]+@gmail\\.com$'))) &&
             data.updatedAt is timestamp;
         }
 
@@ -90,7 +122,7 @@ service cloud.firestore {
       function isValidAccessId(id) {
         return id.size() <= 254 && (
           id.matches('^\\+[0-9]{7,15}$') ||
-          id.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$')
+          id.matches('^[a-z0-9._%+\\-]+@gmail\\.com$')
         );
       }
 
@@ -102,7 +134,7 @@ service cloud.firestore {
             ('email' in data && data.email is string && data.email == accessId && !('phoneNumber' in data))
           ) &&
           data.section is string &&
-          data.section.matches('^((DB|AB) Section Table [1-9]|AE/AEE( (Avanigadda|Challapalli|Koduru|Mopidevi|Ghantasala|Nagayalanka))?|DEE( Avanigadda)?|DAO|EE|Water Testing Lab|DWSM (MIS|CO|FA [1-3])|D RWS&S E (T[1-3]|A[1-2]))$') &&
+          data.section.matches('^((DB|AB) Section Table [1-9]|AE/AEE( (Avanigadda|Challapalli|Koduru|Mopidevi|Ghantasala|Nagayalanka))?|Special AEE|AEE (Machilipatnam|Pedana|Bantumilli|Kruthivennu|Guduru|Gudiwada|Gudlavalleru|Nandivada|Pamarru|Movva|Pedaparupudi|Pamidimukkala|Thotlavalluru|Gannavaram|Unguturu|Bapulapadu|Uyyuru|Kankipadu|Penamaluru)|Special DEE|DEE( (Avanigadda|Machilipatnam|Gudiwada|Gannavaram|Penamaluru|QA&QC))?|DAO|EE|Water Testing Lab|DWSM (MIS|CO|FA [1-3])|D RWS&S E (T[1-3]|A[1-2]))$') &&
           data.isSupervisor is bool &&
           data.assignedBy is string && data.assignedBy.size() <= 128 &&
           data.createdAt is timestamp &&
@@ -133,7 +165,7 @@ service cloud.firestore {
         request.resource.data.assignedBy == request.auth.uid &&
         request.resource.data.updatedAt == request.time;
 
-      allow delete: if isAdmin() && isValidAccessId(accessId);
+      allow delete: if isAdmin() && accessId.size() <= 254;
     }
 
     match /admins/{userId} {
@@ -146,22 +178,81 @@ service cloud.firestore {
         return id.matches('^[a-zA-Z0-9_\\-]{1,128}$');
       }
 
-      function isSupervisor() {
+      function isAdminUser() {
         return request.auth != null && (
           exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
-          (request.auth.token.email == 'eerwsmtm@gmail.com' && request.auth.token.email_verified == true) ||
-          (
-            request.auth.token.phone_number != null &&
-            exists(/databases/$(database)/documents/section_access/$(request.auth.token.phone_number)) &&
-            get(/databases/$(database)/documents/section_access/$(request.auth.token.phone_number)).data.isSupervisor == true
-          ) ||
-          (
-            request.auth.token.email_verified == true &&
-            request.auth.token.email != null &&
-            exists(/databases/$(database)/documents/section_access/$(request.auth.token.email.lower())) &&
-            get(/databases/$(database)/documents/section_access/$(request.auth.token.email.lower())).data.isSupervisor == true
+          (request.auth.token.email == 'eerwsmtm@gmail.com' && request.auth.token.email_verified == true)
+        );
+      }
+
+      function hasPhoneAccess() {
+        return request.auth != null &&
+          request.auth.token.phone_number != null &&
+          exists(/databases/$(database)/documents/section_access/$(request.auth.token.phone_number));
+      }
+
+      function phoneAccess() {
+        return get(/databases/$(database)/documents/section_access/$(request.auth.token.phone_number)).data;
+      }
+
+      function hasGmailAccess() {
+        return request.auth != null &&
+          request.auth.token.email_verified == true &&
+          request.auth.token.email != null &&
+          request.auth.token.email.lower().matches('^[a-z0-9._%+\\-]+@gmail\\.com$') &&
+          exists(/databases/$(database)/documents/section_access/$(request.auth.token.email.lower()));
+      }
+
+      function gmailAccess() {
+        return get(/databases/$(database)/documents/section_access/$(request.auth.token.email.lower())).data;
+      }
+
+      function isDivisionDeskSupervisor(accessData) {
+        return accessData.isSupervisor == true &&
+          accessData.section in [
+            'EE',
+            'DAO',
+            'Special DEE',
+            'DEE QA&QC',
+            'D RWS&S E T1',
+            'D RWS&S E T2',
+            'D RWS&S E T3',
+            'D RWS&S E A1',
+            'D RWS&S E A2'
+          ];
+      }
+
+      function isDivisionSupervisor() {
+        return isAdminUser() ||
+          (hasPhoneAccess() && isDivisionDeskSupervisor(phoneAccess())) ||
+          (hasGmailAccess() && isDivisionDeskSupervisor(gmailAccess()));
+      }
+
+      function accessCanViewSection(accessData, sec) {
+        return accessData.section == sec || (
+          accessData.isSupervisor == true && (
+            (accessData.section == 'DEE Machilipatnam' && sec in ['DEE Machilipatnam', 'AEE Machilipatnam', 'AEE Pedana', 'AEE Bantumilli', 'AEE Kruthivennu', 'AEE Guduru']) ||
+            (accessData.section == 'DEE Avanigadda' && sec in ['DEE Avanigadda', 'AE/AEE Avanigadda', 'AE/AEE Nagayalanka', 'AE/AEE Mopidevi', 'AE/AEE Koduru', 'AE/AEE Challapalli', 'AE/AEE Ghantasala']) ||
+            (accessData.section == 'DEE Gudiwada' && sec in ['DEE Gudiwada', 'AEE Gudiwada', 'AEE Gudlavalleru', 'AEE Nandivada', 'AEE Pamarru', 'AEE Movva', 'AEE Pedaparupudi', 'AEE Pamidimukkala', 'AEE Thotlavalluru']) ||
+            (accessData.section == 'DEE Gannavaram' && sec in ['DEE Gannavaram', 'AEE Gannavaram', 'AEE Unguturu', 'AEE Bapulapadu']) ||
+            (accessData.section == 'DEE Penamaluru' && sec in ['DEE Penamaluru', 'AEE Uyyuru', 'AEE Kankipadu', 'AEE Penamaluru'])
           )
         );
+      }
+
+      function canAccessSection(sec) {
+        return (hasPhoneAccess() && accessCanViewSection(phoneAccess(), sec)) ||
+          (hasGmailAccess() && accessCanViewSection(gmailAccess(), sec));
+      }
+
+      function canSuperviseSection(sec) {
+        return (hasPhoneAccess() && phoneAccess().isSupervisor == true && accessCanViewSection(phoneAccess(), sec)) ||
+          (hasGmailAccess() && gmailAccess().isSupervisor == true && accessCanViewSection(gmailAccess(), sec));
+      }
+
+      function isExactSectionMember(sec) {
+        return (hasPhoneAccess() && phoneAccess().section == sec) ||
+          (hasGmailAccess() && gmailAccess().section == sec);
       }
 
       function isValidReport(data) {
@@ -171,7 +262,7 @@ service cloud.firestore {
           data.entryType in ['report', 'file', 'mb', 'eoat', 'letter', 'estimate', 'nomination', 'tender', 'court', 'rti', 'grievance'] &&
           (!('fileNumber' in data) || (data.fileNumber is string && data.fileNumber.size() <= 60)) &&
           data.section is string &&
-          data.section.matches('^((DB|AB) Section Table [1-9]|AE/AEE( (Avanigadda|Challapalli|Koduru|Mopidevi|Ghantasala|Nagayalanka))?|DEE( Avanigadda)?|DAO|EE|Water Testing Lab|DWSM (MIS|CO|FA [1-3])|D RWS&S E (T[1-3]|A[1-2]))$') &&
+          data.section.matches('^((DB|AB) Section Table [1-9]|AE/AEE( (Avanigadda|Challapalli|Koduru|Mopidevi|Ghantasala|Nagayalanka))?|Special AEE|AEE (Machilipatnam|Pedana|Bantumilli|Kruthivennu|Guduru|Gudiwada|Gudlavalleru|Nandivada|Pamarru|Movva|Pedaparupudi|Pamidimukkala|Thotlavalluru|Gannavaram|Unguturu|Bapulapadu|Uyyuru|Kankipadu|Penamaluru)|Special DEE|DEE( (Avanigadda|Machilipatnam|Gudiwada|Gannavaram|Penamaluru|QA&QC))?|DAO|EE|Water Testing Lab|DWSM (MIS|CO|FA [1-3])|D RWS&S E (T[1-3]|A[1-2]))$') &&
           data.department is string && data.department.size() >= 1 && data.department.size() <= 120 &&
           data.workType in ['inspection', 'repair', 'daily_update'] &&
           data.details is string && data.details.size() >= 1 && data.details.size() <= 1000 &&
@@ -184,11 +275,19 @@ service cloud.firestore {
           data.updatedAt is timestamp;
       }
 
-      allow get, delete: if isValidId(reportId) &&
-        (isSupervisor() || (isRegisteredUser() && resource.data.ownerId == request.auth.uid));
+      allow get: if isValidId(reportId) && (
+        isDivisionSupervisor() ||
+        canAccessSection(resource.data.section)
+      );
 
-      allow list: if isSupervisor() ||
-        (isRegisteredUser() && resource.data.ownerId == request.auth.uid);
+      allow delete: if isValidId(reportId) && (
+        isDivisionSupervisor() ||
+        canSuperviseSection(resource.data.section) ||
+        (isExactSectionMember(resource.data.section) && resource.data.ownerId == request.auth.uid)
+      );
+
+      allow list: if isDivisionSupervisor() ||
+        canAccessSection(resource.data.section);
 
       allow create: if isRegisteredUser() &&
         isValidId(reportId) &&
@@ -196,14 +295,36 @@ service cloud.firestore {
         request.resource.data.ownerId == request.auth.uid &&
         request.resource.data.status == 'pending' &&
         request.resource.data.createdAt == request.time &&
-        request.resource.data.updatedAt == request.time;
+        request.resource.data.updatedAt == request.time &&
+        (
+          isDivisionSupervisor() ||
+          canAccessSection(request.resource.data.section)
+        );
 
       allow update: if isValidId(reportId) &&
         isValidReport(request.resource.data) &&
         request.resource.data.ownerId == resource.data.ownerId &&
+        request.resource.data.entryType == resource.data.entryType &&
+        request.resource.data.createdAt == resource.data.createdAt &&
         request.resource.data.updatedAt == request.time &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'department', 'workType', 'details', 'fileNumber', 'workRecordedDate', 'workCheckMeasuredDate', 'qaQcDate', 'updatedAt']) &&
-        (isSupervisor() || (isRegisteredUser() && resource.data.ownerId == request.auth.uid && resource.data.status != 'completed'));
+        (
+          (
+            isDivisionSupervisor() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['section', 'status', 'department', 'workType', 'details', 'fileNumber', 'workRecordedDate', 'workCheckMeasuredDate', 'qaQcDate', 'updatedAt'])
+          ) ||
+          (
+            canSuperviseSection(resource.data.section) &&
+            canAccessSection(request.resource.data.section) &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['section', 'status', 'department', 'workType', 'details', 'fileNumber', 'workRecordedDate', 'workCheckMeasuredDate', 'qaQcDate', 'updatedAt'])
+          ) ||
+          (
+            isRegisteredUser() &&
+            resource.data.status != 'completed' &&
+            request.resource.data.section == resource.data.section &&
+            canAccessSection(resource.data.section) &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'department', 'workType', 'details', 'fileNumber', 'workRecordedDate', 'workCheckMeasuredDate', 'qaQcDate', 'updatedAt'])
+          )
+        );
     }
   }
 }

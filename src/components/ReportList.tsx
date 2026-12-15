@@ -3,18 +3,22 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  FileDown,
   FileSpreadsheet,
   FileText,
+  Presentation,
   Printer,
   Search,
   Trash2,
   Wrench,
 } from "lucide-react";
 import { formatDateTime, formatShortDate } from "../data/demoReports";
-import { getOperatorDisplayName } from "../i18n";
+import { OPERATORS, getOperatorDisplayName } from "../i18n";
 import type { TranslationBundle } from "../i18n";
 import {
   exportReportsToExcel,
+  exportReportsToPdf,
+  exportReportsToPpt,
   exportReportsToWord,
 } from "../utils/exportReports";
 import type {
@@ -34,9 +38,11 @@ interface ReportListProps {
   operatorName: string;
   currentUserId: string;
   isSupervisorAccess: boolean;
+  availableSections?: string[] | null;
   reports: FieldReport[];
   onUpdateStatus: (reportId: string, nextStatus: ReportStatus) => void;
   onUpdateDates: (reportId: string, dates: WorkMilestoneDates) => void;
+  onAssignSection?: (reportId: string, nextSection: string) => void;
   onDeleteReport: (reportId: string, entryType: EntryType) => void;
 }
 
@@ -66,9 +72,11 @@ export const ReportList: React.FC<ReportListProps> = ({
   operatorName,
   currentUserId,
   isSupervisorAccess,
+  availableSections = null,
   reports,
   onUpdateStatus,
   onUpdateDates,
+  onAssignSection,
   onDeleteReport,
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -80,6 +88,15 @@ export const ReportList: React.FC<ReportListProps> = ({
     workCheckMeasuredDate: "",
     qaQcDate: "",
   });
+  const [exportingType, setExportingType] = useState<"pdf" | "pptx" | null>(null);
+
+  const selectableOperators = useMemo(
+    () =>
+      availableSections
+        ? OPERATORS.filter((o) => availableSections.includes(o.value))
+        : OPERATORS,
+    [availableSections]
+  );
 
   const uniqueLocations = useMemo(() => {
     return Array.from(new Set(reports.map((r) => r.location)));
@@ -195,6 +212,38 @@ export const ReportList: React.FC<ReportListProps> = ({
     });
   };
 
+  const handleExportPdf = async () => {
+    if (filteredReports.length === 0 || exportingType) return;
+    setExportingType("pdf");
+    try {
+      await exportReportsToPdf({
+        reports: filteredReports,
+        entryType,
+        heading: listHeading,
+        lang,
+        t,
+      });
+    } finally {
+      setExportingType(null);
+    }
+  };
+
+  const handleExportPpt = async () => {
+    if (filteredReports.length === 0 || exportingType) return;
+    setExportingType("pptx");
+    try {
+      await exportReportsToPpt({
+        reports: filteredReports,
+        entryType,
+        heading: listHeading,
+        lang,
+        t,
+      });
+    } finally {
+      setExportingType(null);
+    }
+  };
+
   const handlePrintPdf = () => {
     if (filteredReports.length === 0) return;
     window.print();
@@ -231,6 +280,30 @@ export const ReportList: React.FC<ReportListProps> = ({
           >
             <FileText className="w-3.5 h-3.5 text-blue-700 shrink-0" />
             <span>{t.exportWordBtn}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportPdf}
+            disabled={filteredReports.length === 0 || exportingType !== null}
+            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-45 disabled:pointer-events-none text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+          >
+            <FileDown className="w-3.5 h-3.5 text-rose-700 shrink-0" />
+            <span>
+              {exportingType === "pdf" ? t.exportingLabel : t.exportPdfBtn}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportPpt}
+            disabled={filteredReports.length === 0 || exportingType !== null}
+            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-45 disabled:pointer-events-none text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+          >
+            <Presentation className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+            <span>
+              {exportingType === "pptx" ? t.exportingLabel : t.exportPptBtn}
+            </span>
           </button>
 
           <button
@@ -334,9 +407,15 @@ export const ReportList: React.FC<ReportListProps> = ({
             const statusText = t.status[report.status];
             const workTypeText = t.workType[report.workType];
             const operatorDisplay = getOperatorDisplayName(report.operator, lang);
+            const inAllowedScope =
+              availableSections === null ||
+              availableSections.includes(report.operator);
             const canEdit =
-              isSupervisorAccess ||
-              (report.ownerId === currentUserId && report.status !== "completed");
+              (isSupervisorAccess && inAllowedScope) ||
+              (report.operator === operatorName && report.status !== "completed");
+            const canDelete =
+              (isSupervisorAccess && inAllowedScope) ||
+              (report.ownerId === currentUserId && report.operator === operatorName);
             const hasAnyMilestoneDate = Boolean(
               report.workRecordedDate ||
                 report.workCheckMeasuredDate ||
@@ -407,7 +486,7 @@ export const ReportList: React.FC<ReportListProps> = ({
                       <span>{statusText}</span>
                     </span>
 
-                    {(isSupervisorAccess || report.ownerId === currentUserId) && (
+                    {canDelete && (
                       <button
                         type="button"
                         onClick={() => onDeleteReport(report.id, report.entryType)}
@@ -547,6 +626,36 @@ export const ReportList: React.FC<ReportListProps> = ({
                     </div>
                   </form>
                 )}
+
+                {isSupervisorAccess &&
+                  onAssignSection &&
+                  selectableOperators.length > 1 && (
+                    <div className="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                      <label
+                        htmlFor={`assign-sec-${report.id}`}
+                        className="text-xs font-semibold text-indigo-900 whitespace-nowrap"
+                      >
+                        {t.lblSectionToAssign}:
+                      </label>
+                      <select
+                        id={`assign-sec-${report.id}`}
+                        value={report.operator}
+                        onChange={(e) => {
+                          const next = e.target.value;
+                          if (next !== report.operator) {
+                            onAssignSection(report.id, next);
+                          }
+                        }}
+                        className="w-full sm:w-auto min-w-[210px] min-h-[38px] px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/40 text-xs font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:border-indigo-600"
+                      >
+                        {selectableOperators.map((op) => (
+                          <option key={op.value} value={op.value}>
+                            {lang === "te" ? op.te : op.en}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
                 {canEdit && (
                   <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">

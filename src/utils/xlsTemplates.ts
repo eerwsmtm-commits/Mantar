@@ -3,6 +3,7 @@ import { formatDateTime, formatShortDate } from "../data/demoReports";
 import { getOperatorDisplayName } from "../i18n";
 import type { TranslationBundle } from "../i18n";
 import type { EntryType, FieldReport, Language } from "../types";
+import { createPmajayCollectorWorkbook } from "./xlsSheetEditor";
 
 export type TemplateFieldKey =
   | "none"
@@ -468,6 +469,27 @@ export function fillAndDownloadTemplate(
   lang: Language,
   t: TranslationBundle
 ): number {
+  if (template.targetSheet === "PMAJAY_Review") {
+    const { binary, extractedRowCount } = createPmajayCollectorWorkbook(reports);
+    const pmajayWb = XLSX.read(binary, {
+      type: "array",
+      cellFormula: true,
+      cellNF: true,
+      cellStyles: true,
+    });
+    const safeSlug =
+      template.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "pmajay-collector-review";
+    const datePart = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(pmajayWb, `${safeSlug}-${datePart}.xlsx`, {
+      bookType: "xlsx",
+      cellStyles: true,
+    });
+    return extractedRowCount;
+  }
+
   const filteredReports =
     template.categoryFilter === "all"
       ? reports

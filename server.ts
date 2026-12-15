@@ -712,6 +712,1002 @@ ${JSON.stringify(workspaceSnapshot)}`;
     }
   });
 
+  const VALID_SECTIONS = [
+    "DB Section Table 1",
+    "DB Section Table 2",
+    "DB Section Table 3",
+    "DB Section Table 4",
+    "DB Section Table 5",
+    "DB Section Table 6",
+    "DB Section Table 7",
+    "DB Section Table 8",
+    "DB Section Table 9",
+    "AB Section Table 1",
+    "AB Section Table 2",
+    "AB Section Table 3",
+    "AB Section Table 4",
+    "AB Section Table 5",
+    "AB Section Table 6",
+    "AB Section Table 7",
+    "AB Section Table 8",
+    "AB Section Table 9",
+    "Special AEE",
+    "AE/AEE Avanigadda",
+    "AE/AEE Challapalli",
+    "AE/AEE Koduru",
+    "AE/AEE Mopidevi",
+    "AE/AEE Ghantasala",
+    "AE/AEE Nagayalanka",
+    "AEE Machilipatnam",
+    "AEE Pedana",
+    "AEE Bantumilli",
+    "AEE Kruthivennu",
+    "AEE Guduru",
+    "AEE Gudiwada",
+    "AEE Gudlavalleru",
+    "AEE Nandivada",
+    "AEE Pamarru",
+    "AEE Movva",
+    "AEE Pedaparupudi",
+    "AEE Pamidimukkala",
+    "AEE Thotlavalluru",
+    "AEE Gannavaram",
+    "AEE Unguturu",
+    "AEE Bapulapadu",
+    "AEE Uyyuru",
+    "AEE Kankipadu",
+    "AEE Penamaluru",
+    "Special DEE",
+    "DEE QA&QC",
+    "DEE Avanigadda",
+    "DEE Machilipatnam",
+    "DEE Gudiwada",
+    "DEE Gannavaram",
+    "DEE Penamaluru",
+    "DAO",
+    "EE",
+    "Water Testing Lab",
+    "DWSM MIS",
+    "DWSM CO",
+    "DWSM FA 1",
+    "DWSM FA 2",
+    "DWSM FA 3",
+    "D RWS&S E T1",
+    "D RWS&S E T2",
+    "D RWS&S E T3",
+    "D RWS&S E A1",
+    "D RWS&S E A2",
+  ] as const;
+
+  const VALID_ENTRY_TYPES = new Set<EntryTypeValue>([
+    "report",
+    "file",
+    "mb",
+    "eoat",
+    "letter",
+    "estimate",
+    "nomination",
+    "tender",
+    "court",
+    "rti",
+    "grievance",
+  ]);
+
+  const resolveSuggestedSection = (
+    rawSection: string,
+    mandal: string,
+    department: string,
+    details: string
+  ): string => {
+    const trimmed = rawSection.trim();
+    const exact = VALID_SECTIONS.find((s) => s.toLowerCase() === trimmed.toLowerCase());
+    if (exact) return exact;
+
+    const hay = `${trimmed} ${mandal} ${department} ${details}`.toLowerCase();
+    if (hay.includes("avanigadda") || hay.includes("అవనిగడ్డ")) {
+      return hay.includes("dee") ? "DEE Avanigadda" : "AE/AEE Avanigadda";
+    }
+    if (hay.includes("challapalli") || hay.includes("challapalle") || hay.includes("చల్లపల్లి")) {
+      return "AE/AEE Challapalli";
+    }
+    if (hay.includes("koduru") || hay.includes("kodur") || hay.includes("కోడూరు")) {
+      return "AE/AEE Koduru";
+    }
+    if (hay.includes("mopidevi") || hay.includes("మోపిదేవి")) {
+      return "AE/AEE Mopidevi";
+    }
+    if (hay.includes("ghantasala") || hay.includes("gantasala") || hay.includes("ఘంటసాల")) {
+      return "AE/AEE Ghantasala";
+    }
+    if (hay.includes("nagayalanka") || hay.includes("నగాయలంక") || hay.includes("నాగాయలంక")) {
+      return "AE/AEE Nagayalanka";
+    }
+    if (hay.includes("machilipatnam") || hay.includes("mtm") || hay.includes("bandar") || hay.includes("మచిలీపట్నం") || hay.includes("బందరు")) {
+      return hay.includes("dee") ? "DEE Machilipatnam" : "AEE Machilipatnam";
+    }
+    if (hay.includes("pedana") || hay.includes("పెడన")) {
+      return "AEE Pedana";
+    }
+    if (hay.includes("bantumilli") || hay.includes("బంటుమిల్లి")) {
+      return "AEE Bantumilli";
+    }
+    if (hay.includes("kruthivennu") || hay.includes("krithivennu") || hay.includes("కృతివెన్ను")) {
+      return "AEE Kruthivennu";
+    }
+    if (hay.includes("guduru") || hay.includes("gudur") || hay.includes("గూడూరు")) {
+      return "AEE Guduru";
+    }
+    if (hay.includes("gudiwada") || hay.includes("gudivada") || hay.includes("గుడివాడ")) {
+      return hay.includes("dee") ? "DEE Gudiwada" : "AEE Gudiwada";
+    }
+    if (hay.includes("gudlavalleru") || hay.includes("గుడ్లవల్లేరు")) {
+      return "AEE Gudlavalleru";
+    }
+    if (hay.includes("nandivada") || hay.includes("నందివాడ")) {
+      return "AEE Nandivada";
+    }
+    if (hay.includes("pamarru") || hay.includes("పామర్రు")) {
+      return "AEE Pamarru";
+    }
+    if (hay.includes("movva") || hay.includes("మొవ్వ")) {
+      return "AEE Movva";
+    }
+    if (hay.includes("pedaparupudi") || hay.includes("పెదపారుపూడి")) {
+      return "AEE Pedaparupudi";
+    }
+    if (hay.includes("pamidimukkala") || hay.includes("పామిడిముక్కల")) {
+      return "AEE Pamidimukkala";
+    }
+    if (hay.includes("thotlavalluru") || hay.includes("totlavalluru") || hay.includes("తోట్లవల్లూరు")) {
+      return "AEE Thotlavalluru";
+    }
+    if (hay.includes("gannavaram") || hay.includes("గన్నవరం")) {
+      return hay.includes("dee") ? "DEE Gannavaram" : "AEE Gannavaram";
+    }
+    if (hay.includes("unguturu") || hay.includes("ఉంగుటూరు")) {
+      return "AEE Unguturu";
+    }
+    if (hay.includes("bapulapadu") || hay.includes("బాపులపాడు")) {
+      return "AEE Bapulapadu";
+    }
+    if (hay.includes("uyyuru") || hay.includes("vuyyuru") || hay.includes("ఉయ్యూరు")) {
+      return "AEE Uyyuru";
+    }
+    if (hay.includes("kankipadu") || hay.includes("కంకిపాడు")) {
+      return "AEE Kankipadu";
+    }
+    if (hay.includes("penamaluru") || hay.includes("పెనమలూరు")) {
+      return hay.includes("dee") ? "DEE Penamaluru" : "AEE Penamaluru";
+    }
+    if (hay.includes("qa&qc") || hay.includes("qa/qc") || hay.includes("qa qc") || hay.includes("quality control")) {
+      return "DEE QA&QC";
+    }
+    if (hay.includes("special dee")) return "Special DEE";
+    if (hay.includes("special aee") || hay.includes("special ae")) return "Special AEE";
+    if (hay.includes("water testing") || hay.includes("lab") || hay.includes("ల్యాబ్")) {
+      return "Water Testing Lab";
+    }
+    if (hay.includes("dwsm mis")) return "DWSM MIS";
+    if (hay.includes("dwsm co")) return "DWSM CO";
+    if (hay.includes("dwsm fa 1") || hay.includes("fa1")) return "DWSM FA 1";
+    if (hay.includes("dwsm fa 2") || hay.includes("fa2")) return "DWSM FA 2";
+    if (hay.includes("dwsm fa 3") || hay.includes("fa3")) return "DWSM FA 3";
+    if (hay.includes("dwsm")) return "DWSM MIS";
+    if (hay.includes("t1")) return "D RWS&S E T1";
+    if (hay.includes("t2")) return "D RWS&S E T2";
+    if (hay.includes("t3")) return "D RWS&S E T3";
+    if (hay.includes("a1")) return "D RWS&S E A1";
+    if (hay.includes("a2")) return "D RWS&S E A2";
+    const dbMatch = hay.match(/db(?:\s+section)?(?:\s+table)?\s*([1-9])/);
+    if (dbMatch?.[1]) return `DB Section Table ${dbMatch[1]}`;
+    const abMatch = hay.match(/ab(?:\s+section)?(?:\s+table)?\s*([1-9])/);
+    if (abMatch?.[1]) return `AB Section Table ${abMatch[1]}`;
+    if (
+      hay.includes("dao") ||
+      hay.includes("divisional accounts") ||
+      hay.includes("accounts officer") ||
+      hay.includes("audit") ||
+      hay.includes("accounts") ||
+      hay.includes("manager")
+    ) {
+      return "DAO";
+    }
+    if (hay.includes("executive engineer")) return "EE";
+    if (hay.includes("dee")) return "Special DEE";
+    if (hay.includes("ae/aee") || hay.includes("aee") || /\bae\b/.test(hay)) return "Special AEE";
+    return "EE";
+  };
+
+  app.post("/api/extract-works-for-assignment", async (req: Request, res: Response) => {
+    try {
+      const apiKey = process.env.GEMINI_API_KEY;
+      if (!apiKey) {
+        res.status(500).json({
+          error: "GEMINI_API_KEY is not configured in environment secrets.",
+        });
+        return;
+      }
+
+      const body = req.body as {
+        sourceKind?: "pdf" | "excel" | "google_sheet";
+        fileName?: string;
+        mimeType?: string;
+        base64Data?: string;
+        extractedText?: string;
+        lang?: "te" | "en";
+      };
+
+      const sourceKind =
+        body.sourceKind === "pdf" || body.sourceKind === "google_sheet"
+          ? body.sourceKind
+          : "excel";
+      const fileName = String(body.fileName || "document").slice(0, 140);
+      const targetLang = body.lang === "en" ? "en" : "te";
+
+      const parts: Part[] = [];
+      if (sourceKind === "pdf") {
+        const b64 = typeof body.base64Data === "string" ? body.base64Data.trim() : "";
+        if (!b64) {
+          res.status(400).json({ error: "PDF file content is required." });
+          return;
+        }
+        parts.push({
+          inlineData: {
+            mimeType: "application/pdf",
+            data: b64,
+          },
+        });
+      } else {
+        const text =
+          typeof body.extractedText === "string" ? body.extractedText.trim() : "";
+        if (!text) {
+          res.status(400).json({ error: "Spreadsheet text content is required." });
+          return;
+        }
+        parts.push({
+          text: `[Source ${sourceKind === "google_sheet" ? "Google Sheet" : "Excel"}: ${fileName}]\n${text.slice(0, 45000)}`,
+        });
+      }
+
+      parts.push({
+        text:
+          targetLang === "te"
+            ? `పై ${fileName} డాక్యుమెంట్ నుండి కేటాయించాల్సిన అన్ని పనులు / ఫైళ్లు / అంశాలను (గరిష్టంగా 80) వరుసలుగా వెలికి తీయండి. ప్రతి పనికి సంబంధిత ఆఫీస్ సెక్షన్ పేరును సూచించండి.`
+            : `Extract all actionable works, files, tenders, nominations, grievances, or estimates (up to 80 items) from "${fileName}" so they can be assigned to the concerned office section.`,
+      });
+
+      const systemInstruction = `You are a structured work-assignment extractor for RWS&S Dept, Machilipatnam, Krishna District, AP.
+Extract each distinct work, bill file, estimate, nomination/work order, tender, letter, MB, EOAT, court case, RTI, or grievance item from the uploaded PDF, Excel spreadsheet, or Google Sheet.
+
+Allowed entryType values:
+"report", "file", "mb", "eoat", "letter", "estimate", "nomination", "tender", "court", "rti", "grievance"
+
+Allowed workType values:
+"inspection" (reviews, surveys, site/estimate checks, tenders, court/RTI), "repair" (maintenance, urgent repairs, water supply works), "daily_update" (routine bills, letters, status updates)
+
+Allowed suggestedSection values (choose exact string from this list):
+${VALID_SECTIONS.join(", ")}
+
+Rules:
+1. Extract only items genuinely present in the attached document/spreadsheet. Skip summary total rows or blank header rows.
+2. For mandal/location clues: map Avanigadda -> "AE/AEE Avanigadda", Challapalli -> "AE/AEE Challapalli", Koduru -> "AE/AEE Koduru", Mopidevi -> "AE/AEE Mopidevi", Ghantasala/Gantasala -> "AE/AEE Ghantasala", Nagayalanka -> "AE/AEE Nagayalanka", Machilipatnam -> "AEE Machilipatnam" (or "DEE Machilipatnam" for DEE), Pedana -> "AEE Pedana", Bantumilli -> "AEE Bantumilli", Kruthivennu -> "AEE Kruthivennu", Guduru -> "AEE Guduru", Gudiwada/Gudivada -> "AEE Gudiwada" (or "DEE Gudiwada" for DEE), Gudlavalleru -> "AEE Gudlavalleru", Nandivada -> "AEE Nandivada", Pamarru -> "AEE Pamarru", Movva -> "AEE Movva", Pedaparupudi -> "AEE Pedaparupudi", Pamidimukkala -> "AEE Pamidimukkala", Thotlavalluru -> "AEE Thotlavalluru", Gannavaram -> "AEE Gannavaram" (or "DEE Gannavaram" for DEE), Unguturu -> "AEE Unguturu", Bapulapadu -> "AEE Bapulapadu", Uyyuru/Vuyyuru -> "AEE Uyyuru", Kankipadu -> "AEE Kankipadu", Penamaluru -> "AEE Penamaluru" (or "DEE Penamaluru" for DEE), QA&QC/Quality Control -> "DEE QA&QC", Special DEE -> "Special DEE", Special AEE -> "Special AEE", Water Testing/Lab -> "Water Testing Lab", Accounts/PAO/Bills/Divisional Accounts Officer (Manager) -> "DAO", Executive Engineer -> "EE", DWSM -> "DWSM MIS"/"DWSM CO"/"DWSM FA 1..3", DB Table 1..9 -> "DB Section Table 1..9", AB Table 1..9 -> "AB Section Table 1..9". If unclear, pick "EE" or "Special AEE".
+3. Put the Mandal / Gram Panchayat / Department / Desk name in "department" (max 120 chars).
+4. Put the Reference/File/Estimate/Work Order/NIT/WP/RTI/PGRS number in "fileNumber" (max 60 chars, or "" if none).
+5. Put concise work scope, cost (if any), and action required in "details" (${targetLang === "te" ? "keep in clear Telugu or preserve original official names/numbers" : "clear English"}, max 900 chars).
+6. Return JSON matching the schema.`;
+
+      const ai = createGeminiClient(apiKey);
+      const response = await ai.models.generateContent({
+        model: "gemini-4-hydrogen",
+        contents: [{ role: "user", parts }],
+        config: {
+          systemInstruction,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              items: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    entryType: { type: Type.STRING },
+                    fileNumber: { type: Type.STRING },
+                    mandal: { type: Type.STRING },
+                    department: { type: Type.STRING },
+                    workType: { type: Type.STRING },
+                    details: { type: Type.STRING },
+                    suggestedSection: { type: Type.STRING },
+                  },
+                  required: [
+                    "entryType",
+                    "department",
+                    "workType",
+                    "details",
+                    "suggestedSection",
+                  ],
+                },
+              },
+            },
+            required: ["items"],
+          },
+        },
+      });
+
+      const parsed = JSON.parse((response.text ?? "{}").trim()) as {
+        items?: Array<{
+          entryType?: string;
+          fileNumber?: string;
+          mandal?: string;
+          department?: string;
+          workType?: string;
+          details?: string;
+          suggestedSection?: string;
+        }>;
+      };
+
+      const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
+      const sanitizedItems = rawItems
+        .slice(0, 80)
+        .map((item) => {
+          const rawEntryType = String(item?.entryType || "report")
+            .trim()
+            .toLowerCase() as EntryTypeValue;
+          const entryType: EntryTypeValue = VALID_ENTRY_TYPES.has(rawEntryType)
+            ? rawEntryType
+            : "report";
+          const rawWorkType = String(item?.workType || "inspection")
+            .trim()
+            .toLowerCase();
+          const workType =
+            rawWorkType === "repair" || rawWorkType === "daily_update"
+              ? rawWorkType
+              : "inspection";
+          const mandal = String(item?.mandal || "").trim().slice(0, 60);
+          const rawDept = String(item?.department || mandal || "General")
+            .trim()
+            .slice(0, 120);
+          const department = rawDept || "General";
+          const fileNumber = String(item?.fileNumber || "").trim().slice(0, 60);
+          const details = String(item?.details || department)
+            .trim()
+            .slice(0, 1000);
+          const suggestedSection = resolveSuggestedSection(
+            String(item?.suggestedSection || ""),
+            mandal,
+            department,
+            details
+          );
+          return {
+            entryType,
+            fileNumber,
+            department,
+            workType: workType as "inspection" | "repair" | "daily_update",
+            details,
+            suggestedSection,
+          };
+        })
+        .filter((item) => item.department.length > 0 && item.details.length > 0);
+
+      res.json({ items: sanitizedItems });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to extract works for assignment.";
+      console.error("Work assignment extraction error:", err);
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.post("/api/assistant/prepare-presentation", async (req: Request, res: Response) => {
+    try {
+      const apiKey = process.env.GEMINI_API_KEY;
+      if (!apiKey) {
+        res.status(500).json({
+          error: "GEMINI_API_KEY is not configured in environment secrets.",
+        });
+        return;
+      }
+
+      const body = req.body as {
+        sourceText?: string;
+        attachments?: AttachmentInput[];
+        reports?: ReportSummaryInput[];
+        sectionLabel?: string;
+        formTitle?: string;
+        lang?: "te" | "en";
+      };
+
+      const targetLang = body.lang === "en" ? "en" : "te";
+      const sourceText = String(body.sourceText ?? "").trim().slice(0, 24000);
+      const sectionLabel = String(body.sectionLabel ?? "").trim().slice(0, 120);
+      const formTitle = String(body.formTitle ?? "").trim().slice(0, 140);
+      const attachments = Array.isArray(body.attachments)
+        ? body.attachments.slice(0, 4)
+        : [];
+      const rawReports = Array.isArray(body.reports)
+        ? body.reports.slice(0, 250)
+        : [];
+
+      if (!sourceText && attachments.length === 0 && rawReports.length === 0) {
+        res.status(400).json({
+          error: "Provide report records, AI analysis text, or an attached PDF/XLS/Google Sheet form.",
+        });
+        return;
+      }
+
+      const inputBlocks: Array<
+        | { type: "text"; text: string }
+        | { type: "document"; mime_type: string; data: string }
+      > = [];
+
+      for (const att of attachments) {
+        const safeName = String(att?.name || "form").slice(0, 140);
+        if (att?.kind === "pdf" && typeof att.base64Data === "string" && att.base64Data.length > 0) {
+          inputBlocks.push({
+            type: "document",
+            mime_type: "application/pdf",
+            data: att.base64Data,
+          });
+          inputBlocks.push({
+            type: "text",
+            text: `[Source Form PDF: ${safeName}]`,
+          });
+        } else if (
+          (att?.kind === "excel" || att?.kind === "google_sheet") &&
+          typeof att.extractedText === "string" &&
+          att.extractedText.trim().length > 0
+        ) {
+          inputBlocks.push({
+            type: "text",
+            text: `[Source Form ${att.kind === "google_sheet" ? "Google Sheet" : "Excel"}: ${safeName}]\n${att.extractedText.slice(0, 42000)}`,
+          });
+        }
+      }
+
+      if (rawReports.length > 0) {
+        const compactRows = rawReports.map((r, idx) => ({
+          sNo: idx + 1,
+          entryType: r.entryType || "report",
+          fileNumber: String(r.fileNumber || "").slice(0, 50),
+          section: String(r.operator || "").slice(0, 60),
+          department: String(r.location || "").slice(0, 100),
+          workType: String(r.workType || "").slice(0, 40),
+          details: String(r.details || "").slice(0, 220),
+          status: String(r.status || "").slice(0, 30),
+          workRecordedDate: r.workRecordedDate || "",
+          workCheckMeasuredDate: r.workCheckMeasuredDate || "",
+          qaQcDate: r.qaQcDate || "",
+          dateKey: r.dateKey || "",
+        }));
+        inputBlocks.push({
+          type: "text",
+          text: `[Workspace Reports (${compactRows.length} entries)${sectionLabel ? ` · Scope: ${sectionLabel}` : ""}]\n${JSON.stringify(compactRows)}`,
+        });
+      }
+
+      if (sourceText) {
+        inputBlocks.push({
+          type: "text",
+          text: `[DVR AI Analysis / Report Notes]\n${sourceText}`,
+        });
+      }
+
+      const instructionPrompt =
+        targetLang === "te"
+          ? `${formTitle ? `ఫారం / అంశం: ${formTitle}\n` : ""}${sectionLabel ? `విభాగం / స్కోప్: ${sectionLabel}\n` : ""}పై రిపోర్ట్‌లు, జత చేసిన ఫారాలు మరియు DVR AI విశ్లేషణ ఆధారంగా పూర్తి స్థాయి తుది రిపోర్ట్ ప్యాక్ (Live Presentation స్లైడ్‌లు, PDF సారాంశం మరియు ఫార్ములాలతో కూడిన Google Sheet / Excel షీట్లు) రూపొందించండి.`
+          : `${formTitle ? `Form / Topic: ${formTitle}\n` : ""}${sectionLabel ? `Office Scope: ${sectionLabel}\n` : ""}Analyze the provided reports, forms, and DVR AI notes above to produce a complete Final Report Deck suitable for Live Presentation (PPT), PDF report export, and a formula-enabled Google Sheet / Excel workbook.`;
+
+      inputBlocks.push({ type: "text", text: instructionPrompt });
+
+      const systemInstruction =
+        targetLang === "te"
+          ? `మీరు RWS&S విభాగం, మచిలీపట్నం, కృష్ణా జిల్లా, ఆంధ్రప్రదేశ్ కోసం తుది నివేదిక మరియు లైవ్ ప్రజెంటేషన్ ఆర్కిటెక్ట్.
+ఇచ్చిన వర్క్‌స్పేస్ రిపోర్ట్‌లు, అప్‌లోడ్ చేసిన ఫారాలు (PDF/Excel/Google Sheet) మరియు DVR AI విశ్లేషణను సమగ్రంగా విశ్లేషించి ఖచ్చితమైన JSON రూపొందించండి.
+
+నియమాలు:
+1. ప్రతీ సంఖ్య, ఫైల్ నంబర్, సెక్షన్ మరియు స్థితి ఇచ్చిన డేటాకు 100% నిజమైనవిగా ఉండాలి. లేని డేటాను కల్పించకండి.
+2. తెలుగులో స్పష్టమైన, అధికారికమైన హెడ్డింగ్‌లు, బుల్లెట్లు మరియు స్పీకర్ నోట్స్ రాయండి (అధికారిక ఫైల్ నంబర్లు, సెక్షన్ పేర్లు యథాతథంగా ఉంచండి).
+3. "kpis" లో 4 ముఖ్య గణాంకాలు (ఉదా: మొత్తం, పెండింగ్, పనిలో ఉంది, పూర్తయింది/శాతం) ఇవ్వండి.
+4. "slides" లో కనీసం 4–7 స్లైడ్‌లు ఇవ్వండి:
+   - స్లైడ్ 1: "cover" (సారాంశం, ముఖ్య బుల్లెట్లు, KPIs)
+   - స్లైడ్ 2: "table" (విభాగాలు / సెక్షన్లు / వర్గాల వారీగా పట్టిక: tableHeaders + tableRows)
+   - స్లైడ్ 3: "insights" (AI కీలక పరిశీలనలు, జాప్యం/పెండింగ్ అంశాలు, తేదీల తనిఖీ)
+   - స్లైడ్ 4: "table" (ప్రధాన ఫైళ్లు / పనుల వివరణాత్మక పట్టిక)
+   - స్లైడ్ 5: "actions" (తక్షణ కార్యాచరణ ప్రణాళిక & అధికారుల బాధ్యతలు)
+   ప్రతి స్లైడ్‌కు సంక్షిప్త "speakerNotes" ఇవ్వండి.
+5. "sheets" లో Google Sheets & Excel కోసం 2–3 శుభ్రమైన షీట్లు ఇవ్వండి (ఉదా: Summary, Detailed_Register, Action_Plan). సారాంశ వరుసలకు "=SUM(B2:B10)", "=IF(...)" వంటి నిజమైన ఫార్ములాలు వాడండి.`
+          : `You are the Final Report & Live Presentation Architect for RWS&S Dept, Machilipatnam, Krishna District, AP.
+Analyze the provided workspace reports, uploaded form(s), and DVR AI analysis to generate a presentation-ready JSON deck and structured spreadsheet workbook.
+
+Rules:
+1. Ground all counts, file numbers, sections, dates, and observations strictly in the provided data. Never invent records or numbers.
+2. Keep headings, executive summary, bullets, and speaker notes crisp, official, and decision-oriented in English.
+3. Include exactly 4 KPI items in "kpis" with tone in {"neutral", "amber", "blue", "emerald"}.
+4. Include 4 to 7 rich slides in "slides":
+   - Slide 1 ("cover"): Executive title, concise executive overview bullets, and KPIs.
+   - Slide 2 ("table"): Section-wise or Category-wise Breakdown table (tableHeaders + tableRows).
+   - Slide 3 ("insights"): AI Key Findings, Bottlenecks, Missing Dates / QA-QC observations.
+   - Slide 4 ("table"): Priority Works / Key Pending Files register table.
+   - Slide 5 ("actions"): Immediate Action Plan & Officer Responsibilities.
+   Include concise "speakerNotes" on every slide for Live Presentation mode.
+5. Include 1 to 3 clean spreadsheet tabs in "sheets" (e.g. "Summary", "Detailed_Report", "Action_Items") where every row matches the header column length and total/summary rows use live formulas starting with "=" (e.g. "=SUM(B2:B8)", "=IF(B9>0,E9/B9,0)").`;
+
+      const ai = createGeminiClient(apiKey);
+      const interaction = await ai.interactions.create({
+        model: "gemini-4-hydrogen",
+        input: inputBlocks,
+        system_instruction: systemInstruction,
+        store: false,
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: {
+            type: "object",
+            properties: {
+              title: { type: "string" },
+              subtitle: { type: "string" },
+              executiveSummary: { type: "string" },
+              kpis: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    label: { type: "string" },
+                    value: { type: "string" },
+                    tone: {
+                      type: "string",
+                      enum: ["neutral", "amber", "blue", "emerald"],
+                    },
+                  },
+                  required: ["label", "value"],
+                },
+              },
+              slides: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    slideType: {
+                      type: "string",
+                      enum: ["cover", "summary", "insights", "table", "actions"],
+                    },
+                    heading: { type: "string" },
+                    subheading: { type: "string" },
+                    bullets: {
+                      type: "array",
+                      items: { type: "string" },
+                    },
+                    tableHeaders: {
+                      type: "array",
+                      items: { type: "string" },
+                    },
+                    tableRows: {
+                      type: "array",
+                      items: {
+                        type: "array",
+                        items: { type: "string" },
+                      },
+                    },
+                    speakerNotes: { type: "string" },
+                  },
+                  required: ["slideType", "heading"],
+                },
+              },
+              sheets: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    sheetName: { type: "string" },
+                    headers: {
+                      type: "array",
+                      items: { type: "string" },
+                    },
+                    rows: {
+                      type: "array",
+                      items: {
+                        type: "array",
+                        items: { type: "string" },
+                      },
+                    },
+                  },
+                  required: ["sheetName", "headers", "rows"],
+                },
+              },
+            },
+            required: ["title", "subtitle", "executiveSummary", "kpis", "slides", "sheets"],
+          },
+        },
+      });
+
+      const rawOutput = (interaction.output_text ?? "{}").trim();
+      const parsed = JSON.parse(rawOutput) as {
+        title?: string;
+        subtitle?: string;
+        executiveSummary?: string;
+        kpis?: Array<{ label?: string; value?: string; tone?: string }>;
+        slides?: Array<{
+          slideType?: string;
+          heading?: string;
+          subheading?: string;
+          bullets?: string[];
+          tableHeaders?: string[];
+          tableRows?: string[][];
+          speakerNotes?: string;
+        }>;
+        sheets?: Array<{
+          sheetName?: string;
+          headers?: string[];
+          rows?: string[][];
+        }>;
+      };
+
+      const validTones = new Set(["neutral", "amber", "blue", "emerald"]);
+      const validSlideTypes = new Set(["cover", "summary", "insights", "table", "actions"]);
+
+      const kpis = (Array.isArray(parsed.kpis) ? parsed.kpis : [])
+        .slice(0, 4)
+        .map((k) => ({
+          label: String(k?.label || "Metric").slice(0, 80),
+          value: String(k?.value || "0").slice(0, 40),
+          tone: (validTones.has(String(k?.tone || "")) ? k?.tone : "neutral") as
+            | "neutral"
+            | "amber"
+            | "blue"
+            | "emerald",
+        }));
+
+      const slides = (Array.isArray(parsed.slides) ? parsed.slides : [])
+        .slice(0, 12)
+        .map((s) => ({
+          slideType: (validSlideTypes.has(String(s?.slideType || ""))
+            ? s?.slideType
+            : "summary") as "cover" | "summary" | "insights" | "table" | "actions",
+          heading: String(s?.heading || "Slide").slice(0, 160),
+          subheading: s?.subheading ? String(s.subheading).slice(0, 200) : undefined,
+          bullets: Array.isArray(s?.bullets)
+            ? s.bullets.map((b) => String(b ?? "").slice(0, 320)).filter(Boolean).slice(0, 10)
+            : undefined,
+          tableHeaders: Array.isArray(s?.tableHeaders)
+            ? s.tableHeaders.map((h) => String(h ?? "").slice(0, 80)).slice(0, 10)
+            : undefined,
+          tableRows: Array.isArray(s?.tableRows)
+            ? s.tableRows
+                .slice(0, 25)
+                .map((r) => (Array.isArray(r) ? r.map((c) => String(c ?? "").slice(0, 180)) : []))
+            : undefined,
+          speakerNotes: s?.speakerNotes ? String(s.speakerNotes).slice(0, 800) : undefined,
+        }));
+
+      const sheets = (Array.isArray(parsed.sheets) ? parsed.sheets : [])
+        .slice(0, 6)
+        .map((sh, idx) => ({
+          sheetName: String(sh?.sheetName || `Sheet_${idx + 1}`).slice(0, 31),
+          headers: Array.isArray(sh?.headers)
+            ? sh.headers.map((h) => String(h ?? "").slice(0, 80))
+            : [],
+          rows: Array.isArray(sh?.rows)
+            ? sh.rows
+                .slice(0, 300)
+                .map((r) => (Array.isArray(r) ? r.map((c) => String(c ?? "").slice(0, 500)) : []))
+            : [],
+        }))
+        .filter((sh) => sh.headers.length > 0 || sh.rows.length > 0);
+
+      if (slides.length === 0) {
+        res.status(502).json({ error: "AI could not structure slides from the input." });
+        return;
+      }
+
+      res.json({
+        deck: {
+          title: String(parsed.title || formTitle || "RWS&S Final Report").slice(0, 160),
+          subtitle: String(
+            parsed.subtitle ||
+              sectionLabel ||
+              "RWS&S Dept, Machilipatnam, Krishna District, AP"
+          ).slice(0, 200),
+          executiveSummary: String(parsed.executiveSummary || "").slice(0, 2000),
+          generatedAt: new Date().toISOString(),
+          sourceLabel: formTitle || sectionLabel || undefined,
+          kpis,
+          slides,
+          sheets,
+        },
+      });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to prepare AI final presentation.";
+      console.error("AI presentation deck error:", err);
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.post("/api/sheets/create-report", async (req: Request, res: Response) => {
+    try {
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        res.status(401).json({
+          error: "Google Sheets permission is required to create and link a final report sheet.",
+        });
+        return;
+      }
+
+      const body = req.body as {
+        title?: string;
+        executiveSummary?: string;
+        sheets?: Array<{
+          sheetName?: string;
+          headers?: string[];
+          rows?: string[][];
+        }>;
+        lang?: "te" | "en";
+      };
+
+      const targetLang = body.lang === "en" ? "en" : "te";
+      const title = String(
+        body.title ||
+          (targetLang === "te"
+            ? "RWS&S తుది నివేదిక"
+            : "RWS&S Final AI Report")
+      )
+        .trim()
+        .slice(0, 140);
+      const executiveSummary = String(body.executiveSummary ?? "").trim().slice(0, 3000);
+      const inputSheets = Array.isArray(body.sheets) ? body.sheets.slice(0, 8) : [];
+
+      if (inputSheets.length === 0 && !executiveSummary) {
+        res.status(400).json({
+          error: "No report tables or summary were provided to write to Google Sheets.",
+        });
+        return;
+      }
+
+      const usedSheetTitles = new Set<string>();
+      const makeUniqueTitle = (raw: string, fallback: string) => {
+        let base = raw.replace(/[\\/?*[\]:]/g, " ").trim().slice(0, 90) || fallback;
+        let candidate = base;
+        let n = 2;
+        while (usedSheetTitles.has(candidate.toLowerCase())) {
+          const suffix = ` (${n++})`;
+          candidate = `${base.slice(0, 90 - suffix.length)}${suffix}`;
+        }
+        usedSheetTitles.add(candidate.toLowerCase());
+        return candidate;
+      };
+
+      interface PreparedTab {
+        tabTitle: string;
+        values: Array<Array<string | number>>;
+        frozenRows: number;
+        headerRowIndex: number;
+        colCount: number;
+      }
+
+      const preparedTabs: PreparedTab[] = [];
+
+      if (executiveSummary) {
+        const summaryTabTitle = makeUniqueTitle(
+          targetLang === "te" ? "AI సారాంశం" : "AI Executive Summary",
+          "Summary"
+        );
+        const summaryValues: Array<Array<string | number>> = [
+          [title, ""],
+          [
+            targetLang === "te" ? "విభాగం" : "Department",
+            "RWS&S Dept, Machilipatnam, Krishna District, AP",
+          ],
+          [
+            targetLang === "te" ? "తయారు చేసిన సమయం" : "Generated On",
+            new Date().toLocaleString(targetLang === "te" ? "te-IN" : "en-IN"),
+          ],
+          ["", ""],
+          [targetLang === "te" ? "AI తుది విశ్లేషణ" : "AI Executive Summary", executiveSummary],
+        ];
+        preparedTabs.push({
+          tabTitle: summaryTabTitle,
+          values: summaryValues,
+          frozenRows: 1,
+          headerRowIndex: 0,
+          colCount: 2,
+        });
+      }
+
+      inputSheets.forEach((sh, idx) => {
+        const tabTitle = makeUniqueTitle(
+          String(sh?.sheetName || `Report_${idx + 1}`),
+          `Report_${idx + 1}`
+        );
+        const headers = Array.isArray(sh?.headers)
+          ? sh.headers.map((h) => String(h ?? ""))
+          : [];
+        const rows = Array.isArray(sh?.rows) ? sh.rows : [];
+        const values: Array<Array<string | number>> = [];
+        if (headers.length > 0) {
+          values.push(headers);
+        }
+        for (const r of rows) {
+          const arr = Array.isArray(r) ? r : [r];
+          values.push(
+            arr.map((cell) => {
+              const s = String(cell ?? "").trim();
+              if (/^-?\d+(\.\d+)?$/.test(s) && !/^-?0\d+$/.test(s)) {
+                const num = Number(s);
+                if (Number.isFinite(num)) return num;
+              }
+              return String(cell ?? "");
+            })
+          );
+        }
+        if (values.length === 0) {
+          values.push(["No Data"]);
+        }
+        const colCount = Math.max(1, ...values.map((v) => v.length));
+        preparedTabs.push({
+          tabTitle,
+          values,
+          frozenRows: headers.length > 0 ? 1 : 0,
+          headerRowIndex: 0,
+          colCount,
+        });
+      });
+
+      const createPayload = {
+        properties: {
+          title,
+        },
+        sheets: preparedTabs.map((tab) => ({
+          properties: {
+            title: tab.tabTitle,
+            gridProperties: {
+              frozenRowCount: tab.frozenRows,
+            },
+          },
+        })),
+      };
+
+      const createRes = await fetch("https://sheets.googleapis.com/v4/spreadsheets", {
+        method: "POST",
+        headers: {
+          Authorization: authHeader,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(createPayload),
+      });
+
+      if (!createRes.ok) {
+        const errBody = (await createRes.json().catch(() => ({}))) as {
+          error?: { message?: string };
+        };
+        const status =
+          createRes.status === 401 || createRes.status === 403 ? createRes.status : 400;
+        res.status(status).json({
+          error:
+            errBody.error?.message ||
+            `Unable to create Google Sheet (HTTP ${createRes.status}).`,
+        });
+        return;
+      }
+
+      const created = (await createRes.json()) as {
+        spreadsheetId: string;
+        spreadsheetUrl: string;
+        properties?: { title?: string };
+        sheets?: Array<{ properties?: { sheetId?: number; title?: string } }>;
+      };
+
+      const spreadsheetId = created.spreadsheetId;
+      const spreadsheetUrl =
+        created.spreadsheetUrl ||
+        `https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit`;
+
+      const valueRanges = preparedTabs.map((tab) => ({
+        range: `'${tab.tabTitle.replace(/'/g, "''")}'!A1`,
+        majorDimension: "ROWS",
+        values: tab.values,
+      }));
+
+      const writeRes = await fetch(
+        `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
+          spreadsheetId
+        )}/values:batchUpdate`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: authHeader,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            valueInputOption: "USER_ENTERED",
+            data: valueRanges,
+          }),
+        }
+      );
+
+      if (!writeRes.ok) {
+        const errBody = (await writeRes.json().catch(() => ({}))) as {
+          error?: { message?: string };
+        };
+        res.status(writeRes.status).json({
+          error:
+            errBody.error?.message ||
+            `Google Sheet was created, but writing data failed (HTTP ${writeRes.status}).`,
+        });
+        return;
+      }
+
+      // Best-effort styling for header rows & column auto-sizing
+      const sheetMetaList = created.sheets ?? [];
+      const formatRequests: unknown[] = [];
+      sheetMetaList.forEach((meta, idx) => {
+        const sheetId = meta.properties?.sheetId;
+        const tab = preparedTabs[idx];
+        if (sheetId == null || !tab) return;
+        formatRequests.push({
+          repeatCell: {
+            range: {
+              sheetId,
+              startRowIndex: 0,
+              endRowIndex: 1,
+              startColumnIndex: 0,
+              endColumnIndex: tab.colCount,
+            },
+            cell: {
+              userEnteredFormat: {
+                backgroundColor: { red: 0.118, green: 0.106, blue: 0.294 },
+                textFormat: {
+                  foregroundColor: { red: 1, green: 1, blue: 1 },
+                  bold: true,
+                },
+              },
+            },
+            fields: "userEnteredFormat(backgroundColor,textFormat)",
+          },
+        });
+        formatRequests.push({
+          autoResizeDimensions: {
+            dimensions: {
+              sheetId,
+              dimension: "COLUMNS",
+              startIndex: 0,
+              endIndex: tab.colCount,
+            },
+          },
+        });
+      });
+
+      if (formatRequests.length > 0) {
+        await fetch(
+          `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
+            spreadsheetId
+          )}:batchUpdate`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: authHeader,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ requests: formatRequests }),
+          }
+        ).catch(() => {
+          // Non-fatal formatting failure
+        });
+      }
+
+      res.json({
+        spreadsheetId,
+        spreadsheetUrl,
+        title: created.properties?.title || title,
+        sheetNames: preparedTabs.map((t) => t.tabTitle),
+      });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to create Google Sheet.";
+      console.error("Google Sheets create-report error:", err);
+      res.status(500).json({ error: message });
+    }
+  });
+
   if (process.env.NODE_ENV !== "production") {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({

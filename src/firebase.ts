@@ -15,7 +15,8 @@ const firestoreDatabaseId =
 export const db = getFirestore(app, firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
-googleProvider.addScope("https://www.googleapis.com/auth/spreadsheets.readonly");
+googleProvider.addScope("https://www.googleapis.com/auth/spreadsheets");
+googleProvider.setCustomParameters({ prompt: "select_account" });
 
 // Memory-only OAuth token cache (never stored in localStorage/sessionStorage)
 let cachedGoogleAccessToken: string | null = null;

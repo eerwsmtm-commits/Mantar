@@ -5,9 +5,12 @@ import {
   Bot,
   Check,
   Copy,
+  ExternalLink,
+  FileDown,
   FileSpreadsheet,
   FileText,
   Paperclip,
+  Presentation,
   RefreshCw,
   RotateCcw,
   SendHorizontal,
@@ -23,17 +26,25 @@ import {
 import { getOperatorDisplayName } from "../i18n";
 import type { TranslationBundle } from "../i18n";
 import type {
+  AiFinalReportDeck,
   AssistantAttachment,
   AssistantMessage,
   EntryType,
   FieldReport,
   Language,
+  LinkedGoogleSheetInfo,
   UserRole,
 } from "../types";
 import {
+  exportAiDeckToPdf,
+  exportAiDeckToPptx,
   exportStructuredSheetsToExcel,
   type StructuredExcelSheet,
 } from "../utils/exportReports";
+import {
+  createLinkedGoogleSheetFromDeck,
+  generateAiFinalReportDeck,
+} from "../utils/aiReportClient";
 
 interface AiAssistantPanelProps {
   open: boolean;
@@ -45,6 +56,12 @@ interface AiAssistantPanelProps {
   role: UserRole;
   reports: FieldReport[];
   countsByType: Record<EntryType, number>;
+  onOpenLivePresentation?: (
+    deck: AiFinalReportDeck,
+    onLinked?: (info: LinkedGoogleSheetInfo) => void
+  ) => void;
+  onLinkedSheetCreated?: (info: LinkedGoogleSheetInfo) => void;
+  onNotify?: (msg: string) => void;
 }
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -111,6 +128,9 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
   role,
   reports,
   countsByType,
+  onOpenLivePresentation,
+  onLinkedSheetCreated,
+  onNotify,
 }) => {
   const [scope, setScope] = useState<"tab" | "all">("all");
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
@@ -120,6 +140,10 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [exportingXlsId, setExportingXlsId] = useState<string | null>(null);
+  const [deckBusy, setDeckBusy] = useState<{
+    msgId: string;
+    action: "live" | "ppt" | "pdf" | "gsheet";
+  } | null>(null);
 
   const [sheetsOpen, setSheetsOpen] = useState(false);
   const [sheetUrlInput, setSheetUrlInput] = useState("");
@@ -248,6 +272,121 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
       setErrorMsg(msg);
     } finally {
       setExportingXlsId(null);
+    }
+  };
+
+  const getOrBuildMessageDeck = async (
+    msg: AssistantMessage,
+    msgIndex: number
+  ): Promise<AiFinalReportDeck> => {
+    if (msg.deck) return msg.deck;
+    const prevUserMsg =
+      msgIndex > 0 && messages[msgIndex - 1]?.role === "user"
+        ? messages[msgIndex - 1]
+        : undefined;
+    const sectionLabel =
+      role === "supervisor"
+        ? `${t.roleSupervisor} (${getOperatorDisplayName(userSection, lang)})`
+        : getOperatorDisplayName(userSection, lang);
+    const formTitle =
+      prevUserMsg?.attachments?.[0]?.name ||
+      (scope === "tab" ? activeCategoryLabel : t.assistantScopeAll);
+
+    const deck = await generateAiFinalReportDeck({
+      sourceText: msg.text,
+      attachments: prevUserMsg?.attachments,
+      reports: scopedRecords,
+      sectionLabel,
+      formTitle,
+      lang,
+    });
+
+    setMessages((prev) =>
+      prev.map((m) => (m.id === msg.id ? { ...m, deck } : m))
+    );
+    return deck;
+  };
+
+  const handleMessageDeckAction = async (
+    msg: AssistantMessage,
+    msgIndex: number,
+    action: "live" | "ppt" | "pdf" | "gsheet"
+  ) => {
+    if (deckBusy || streaming) return;
+    setErrorMsg(null);
+    setDeckBusy({ msgId: msg.id, action });
+    try {
+      const deck = await getOrBuildMessageDeck(msg, msgIndex);
+      if (action === "live") {
+        onOpenLivePresentation?.(deck, (info) => {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === msg.id
+                ? { ...m, deck: { ...(m.deck ?? deck), linkedGoogleSheet: info } }
+                : m
+            )
+          );
+          onLinkedSheetCreated?.(info);
+        });
+      } else if (action === "ppt") {
+        await exportAiDeckToPptx(deck, lang, t, "dvr-ai-presentation");
+        onNotify?.(t.toastPptDownloaded);
+      } else if (action === "pdf") {
+        await exportAiDeckToPdf(deck, lang, t, "dvr-ai-report");
+        onNotify?.(t.toastPdfDownloaded);
+      } else if (action === "gsheet") {
+        const info = await createLinkedGoogleSheetFromDeck(deck, lang);
+        setHasSheetToken(true);
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === msg.id
+              ? { ...m, deck: { ...(m.deck ?? deck), linkedGoogleSheet: info } }
+              : m
+          )
+        );
+        onLinkedSheetCreated?.(info);
+        onNotify?.(t.toastGoogleSheetLinked);
+      }
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Unable to prepare AI final report."
+      );
+    } finally {
+      setDeckBusy(null);
+    }
+  };
+
+  const handlePrepareDirectFromForm = async () => {
+    if (deckBusy || streaming) return;
+    if (pendingAttachments.length === 0 && scopedRecords.length === 0) return;
+    setErrorMsg(null);
+    setDeckBusy({ msgId: "__composer__", action: "live" });
+    try {
+      const sectionLabel =
+        role === "supervisor"
+          ? `${t.roleSupervisor} (${getOperatorDisplayName(userSection, lang)})`
+          : getOperatorDisplayName(userSection, lang);
+      const formTitle =
+        pendingAttachments[0]?.name ||
+        (scope === "tab" ? activeCategoryLabel : t.assistantScopeAll);
+      const deck = await generateAiFinalReportDeck({
+        sourceText: input.trim() || undefined,
+        attachments: pendingAttachments,
+        reports: scopedRecords,
+        sectionLabel,
+        formTitle,
+        lang,
+      });
+      onOpenLivePresentation?.(deck, (info) => {
+        setHasSheetToken(true);
+        onLinkedSheetCreated?.(info);
+      });
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Unable to prepare AI Live Presentation."
+      );
+    } finally {
+      setDeckBusy(null);
     }
   };
 
@@ -738,40 +877,123 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
                     ) : null}
                   </div>
                   {msg.text && !isLastModel && (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => void handleCopy(msg.id, msg.text)}
-                        className="px-2 py-1 rounded-md text-[11px] font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center gap-1 transition-colors"
-                      >
-                        {copiedId === msg.id ? (
-                          <>
-                            <Check className="w-3 h-3 text-emerald-600" />
-                            <span className="text-emerald-700">
-                              {t.assistantCopied}
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3 h-3" />
-                            <span>{t.assistantCopyBtn}</span>
-                          </>
-                        )}
-                      </button>
+                    <div className="space-y-2 w-full">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => void handleCopy(msg.id, msg.text)}
+                          className="px-2 py-1 rounded-md text-[11px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center gap-1 transition-colors"
+                        >
+                          {copiedId === msg.id ? (
+                            <>
+                              <Check className="w-3 h-3 text-emerald-600" />
+                              <span className="text-emerald-700">
+                                {t.assistantCopied}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" />
+                              <span>{t.assistantCopyBtn}</span>
+                            </>
+                          )}
+                        </button>
 
-                      <button
-                        type="button"
-                        disabled={exportingXlsId !== null}
-                        onClick={() => void handleExportReplyToXls(msg.id, msg.text)}
-                        className="px-2 py-1 rounded-md text-[11px] font-medium text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 disabled:opacity-50 inline-flex items-center gap-1 transition-colors"
-                      >
-                        <FileSpreadsheet className="w-3 h-3 shrink-0" />
-                        <span>
-                          {exportingXlsId === msg.id
-                            ? t.assistantExportingXls
-                            : t.assistantExportXlsBtn}
-                        </span>
-                      </button>
+                        <button
+                          type="button"
+                          disabled={exportingXlsId !== null || deckBusy !== null}
+                          onClick={() => void handleExportReplyToXls(msg.id, msg.text)}
+                          className="px-2 py-1 rounded-md text-[11px] font-medium text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 disabled:opacity-50 inline-flex items-center gap-1 transition-colors"
+                        >
+                          <FileSpreadsheet className="w-3 h-3 shrink-0" />
+                          <span>
+                            {exportingXlsId === msg.id
+                              ? t.assistantExportingXls
+                              : t.assistantExportXlsBtn}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={deckBusy !== null}
+                          onClick={() => void handleMessageDeckAction(msg, idx, "live")}
+                          className="px-2 py-1 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-800 hover:bg-indigo-100 disabled:opacity-50 inline-flex items-center gap-1 transition-colors"
+                        >
+                          <Presentation className="w-3 h-3 shrink-0" />
+                          <span>
+                            {deckBusy?.msgId === msg.id && deckBusy.action === "live"
+                              ? t.aiAnalyzingPreparing
+                              : t.assistantLivePptBtn}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={deckBusy !== null}
+                          onClick={() => void handleMessageDeckAction(msg, idx, "ppt")}
+                          className="px-2 py-1 rounded-md text-[11px] font-medium text-amber-800 hover:bg-amber-50 disabled:opacity-50 inline-flex items-center gap-1 transition-colors"
+                        >
+                          <Presentation className="w-3 h-3 shrink-0" />
+                          <span>
+                            {deckBusy?.msgId === msg.id && deckBusy.action === "ppt"
+                              ? t.exportingLabel
+                              : t.assistantPptBtn}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={deckBusy !== null}
+                          onClick={() => void handleMessageDeckAction(msg, idx, "pdf")}
+                          className="px-2 py-1 rounded-md text-[11px] font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50 inline-flex items-center gap-1 transition-colors"
+                        >
+                          <FileDown className="w-3 h-3 shrink-0" />
+                          <span>
+                            {deckBusy?.msgId === msg.id && deckBusy.action === "pdf"
+                              ? t.exportingLabel
+                              : t.assistantPdfBtn}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={deckBusy !== null}
+                          onClick={() => void handleMessageDeckAction(msg, idx, "gsheet")}
+                          className="px-2 py-1 rounded-md text-[11px] font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 inline-flex items-center gap-1 transition-colors"
+                        >
+                          <Table2 className="w-3 h-3 shrink-0" />
+                          <span>
+                            {deckBusy?.msgId === msg.id && deckBusy.action === "gsheet"
+                              ? t.creatingGoogleSheet
+                              : t.assistantGoogleSheetBtn}
+                          </span>
+                        </button>
+                      </div>
+
+                      {msg.deck?.linkedGoogleSheet && (
+                        <div className="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <div className="min-w-0 flex items-center gap-2 text-emerald-950">
+                            <Table2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                            <div className="min-w-0">
+                              <p className="font-semibold truncate">
+                                {msg.deck.linkedGoogleSheet.title}
+                              </p>
+                              <p className="text-[11px] text-emerald-700 truncate">
+                                {msg.deck.linkedGoogleSheet.spreadsheetUrl}
+                              </p>
+                            </div>
+                          </div>
+                          <a
+                            href={msg.deck.linkedGoogleSheet.spreadsheetUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                          >
+                            <span>{t.openLinkedSheetBtn}</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -943,6 +1165,22 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
               <Table2 className="w-3.5 h-3.5 shrink-0" />
               <span>{t.assistantGoogleSheetsBtn}</span>
             </button>
+
+            {(pendingAttachments.length > 0 || scopedRecords.length > 0) && (
+              <button
+                type="button"
+                onClick={() => void handlePrepareDirectFromForm()}
+                disabled={streaming || deckBusy !== null}
+                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 disabled:opacity-50 text-xs font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              >
+                <Presentation className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {deckBusy?.msgId === "__composer__"
+                    ? t.aiAnalyzingPreparing
+                    : t.assistantAnalyzeToDeckBtn}
+                </span>
+              </button>
+            )}
           </div>
 
           <form onSubmit={handleFormSubmit} className="flex items-end gap-2">
